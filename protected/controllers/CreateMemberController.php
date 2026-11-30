@@ -740,23 +740,23 @@ class CreateMemberController extends Controller
         }
 		
 		
-		$response = $model->callAPIPostMemberLogin();
-				$token = $response['token'];
-				$policy_number = $policy->policy_no;;
-				// var_dump($token);
+		// $response = $model->callAPIPostMemberLogin();
+				// $token = $response['token'];
+				// $policy_number = $policy->policy_no;;
+				// // var_dump($token);
 						
-				// $model_member = new Member();
-				$response_member = $model->callAPIPostMemberPush($token,$policy_number,$name,$birth_date,$start_date,$end_date,$sum_insured,$totalPremium,$rate,$uw);
+				// // $model_member = new Member();
+				// $response_member = $model->callAPIPostMemberPush($token,$policy_number,$name,$birth_date,$start_date,$end_date,$sum_insured,$totalPremium,$rate,$uw);
 						
-						 // var_dump($response_member);
+						 // // var_dump($response_member);
 						
-					if (!empty($response_member) && $response_member['code'] !== '200') {
-						// var_dump($response_member);
-						die;
-						Yii::$app->session->setFlash('error', "Error while Calling API, " . ($response_member['batch_id'] ?? '')
-						);
+					// if (!empty($response_member) && $response_member['code'] !== '200') {
+						// // var_dump($response_member);
+						// die;
+						// Yii::$app->session->setFlash('error', "Error while Calling API, " . ($response_member['batch_id'] ?? '')
+						// );
 
-					}
+					// }
 		
 		
 		$batch = new Batch();
