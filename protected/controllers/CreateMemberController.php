@@ -80,10 +80,11 @@ class CreateMemberController extends Controller
 			'end_date' => Yii::$app->request->get('end_date'),
 			'id_loan' => Yii::$app->request->get('id_loan'),
 			'username' => Yii::$app->request->get('username'),
-			
 		];
 
-		$totalModel = BatchByPeserta::countAllDataproduksi($paramsGetAllProduksi);
+		$totalModel = BatchByPeserta::countAllDataproduksi(
+			$paramsGetAllProduksi
+		);
 
 		$pagination = new Pagination([
 			'totalCount' => $totalModel,
@@ -91,30 +92,35 @@ class CreateMemberController extends Controller
 			'pageSizeParam' => false,
 		]);
 
-		$paramsGetAllProduksi = array_merge($paramsGetAllProduksi, [
-			'offset' => $pagination->offset,
-			'limit' => $pagination->limit,
-			'sort' => SORT_DESC,
-		]);
+		$paramsGetAllProduksi = array_merge(
+			$paramsGetAllProduksi,
+			[
+				'offset' => $pagination->offset,
+				'limit' => $pagination->limit,
+				'sort' => SORT_DESC,
+			]
+		);
 
-		// $models = BatchByPeserta::getAllProductionParticipant($paramsGetAllProduksi);
-		
-		// // $batch = 
-		
-		
-		$batch = Batch::getAll($params);
-		
-		$models = Batch::getAll([
-			'policy_no' => $models->policy_no,
-			'batch_no' => $models->batch_no,
-			// 'member_status' => $memberStatus,
-		]);
-		
+		$models = BatchByPeserta::getAllProductionParticipant(
+			$paramsGetAllProduksi
+		);
+
+		// Ambil seluruh data batch sesuai hak akses user
+		$batchList = Batch::getAll();
+
+		// Buat mapping berdasarkan policy_no dan batch_no
+		$batchFiles = [];
+
+		foreach ($batchList as $item) {
+			$key = $item['policy_no'] . '|' . $item['batch_no'];
+
+			$batchFiles[$key] = $item['files'];
+		}
 
 		return $this->render('index', [
 			'models' => $models,
 			'pagination' => $pagination,
-			'batch'  => $batch,
+			'batchFiles' => $batchFiles,
 		]);
 	}
 

@@ -158,16 +158,27 @@ $this->title = 'Create - ' . Yii::$app->name;
 										 <td><?= number_format($model['sum_insured']); ?></td>
 										<td><?= $model['status']; ?></td>
 										<td>
-											<?php if (!empty($batch['files'])) : ?>
-												<a href="<?= $batch['files']; ?>"
-												   target="_blank"
-												   rel="noopener noreferrer"
-												   class="btn btn-sm btn-primary">
-													<i class="fa fa-file-pdf-o"></i> Open
-												</a>
-											<?php else : ?>
-												-
-											<?php endif; ?>
+										
+										<?php
+												$key = $model['policy_no'] . '|' . $model['batch_no'];
+
+												$file = isset($batchFiles[$key])
+													? $batchFiles[$key]
+													: null;
+												?>
+												<?php if (!empty($file)) : ?>
+
+													<a href="<?= Html::encode($file); ?>"
+													   target="_blank"
+													   rel="noopener noreferrer"
+													   class="btn btn-sm btn-primary">
+
+														<i class="fa fa-file-pdf-o"></i> Open
+													</a>
+
+												<?php else : ?>
+													-
+												<?php endif; ?>
 										</td>
 										
 										<td><?= $model['username']; ?></td>
