@@ -113,7 +113,7 @@ class Member extends \yii\db\ActiveRecord
 			'percentage_discount', 'discount_premium', 'nett_premium', 'percentage_extra_premium', 'extra_premium', 'percentage_em', 'rate_em', 'em_premium'], 'number'],
             [['policy_no', 'batch_no', 'medical_code'], 'string', 'max' => 50],
             [['member_no'], 'string', 'max' => 100],
-            [['personal_no', 'branch', 'branch_code', 'account_no', 'bank_branch', 'status_reason', 'stnc_status', 'stnc_reason', 'acc_status', 'em_notes', 'uw_notes'],
+            [['personal_no', 'branch', 'branch_code', 'account_no', 'bank_branch', 'status_reason', 'stnc_status', 'stnc_reason', 'acc_status', 'em_notes', 'uw_notes','id_loan','bmi_kategori'],
 			'string', 'max' => 255],
             [['status', 'member_status', 'reas_status'], 'string', 'max' => 20],
 			
