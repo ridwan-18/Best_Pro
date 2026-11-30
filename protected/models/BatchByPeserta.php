@@ -250,20 +250,24 @@ class BatchByPeserta extends \yii\db\ActiveRecord
 				$table . '.nomor_rekening',
 				$table . '.nomor_akad',
 
-				// Data dari tabel cabang
 				$cabangTable . '.kode_kantor AS kode_kantor',
 				$cabangTable . '.nama_kantor AS nama_kantor',
+
 				$dokument . '.approve',
 				$dokument . '.keterangan',
 				$dokument . '.created_at',
-			 ])
+			])
 			->leftJoin(
 				$cabangTable,
 				$table . '.kode_cabang = ' . $cabangTable . '.kode_kantor'
 			)
 			->leftJoin(
 				$dokument,
-				$table . '.id_pengajuan = ' . $dokument . '.id_loan'
+				$dokument . '.id = (
+					SELECT MAX(d2.id)
+					FROM ' . $dokument . ' d2
+					WHERE d2.id_loan = ' . $table . '.id_pengajuan
+				)'
 			)
 			->asArray();
 
