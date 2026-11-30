@@ -9,6 +9,8 @@ use app\models\User;
 
 $createdBy = Yii::$app->user->identity->id;
 $user = user::findOne(['id' => $createdBy]);
+
+
 $policies = Policy::find()
     ->asArray()
     ->select([
@@ -22,7 +24,11 @@ $policies = Policy::find()
 					])
     ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
     ->all();
+	
+	
+	
 $options = [];
+
 foreach ($policies as $policy) {
     $items = [];
     $items['value'] = $policy['policy_no'];

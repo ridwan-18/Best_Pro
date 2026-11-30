@@ -16,22 +16,27 @@ $user = User::findOne(['id' => $createdBy]);
 
 
 $policies = Policy::find()
-	->asArray()
+    ->asArray()
     ->select([
-	Policy::tableName() . '.id', 
-	Policy::tableName() . '.policy_no',
-	Policy::tableName() . '.produk',
-	])
-    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' . Policy::tableName() . '.partner_id')
+        Policy::tableName() . '.policy_no',
+        Partner::tableName() . '.name AS partner'
+    ])
+    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' .  Policy::tableName() . '.partner_id')
+	->innerJoin(User::tableName(), Partner::tableName() . '.id = ' .  User::tableName() . '.partner_id')
+	->where([
+						User::tableName() . '.partner_id' => $user->partner_id
+					])
     ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
     ->all();
 
 
 $options = [];
+
+
 foreach ($policies as $policy) {
     $items = [];
     $items['value'] = $policy['policy_no'];
-    $items['label'] = $policy['policy_no'] . ' - ' . $policy['produk'];
+    $items['label'] = $policy['policy_no'] . ' - ' . $policy['partner'];
     $options[] = $items;
 }
 
