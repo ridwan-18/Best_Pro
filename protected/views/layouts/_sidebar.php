@@ -135,6 +135,7 @@ use app\models\User;
                             <!--  <li><a href="<?= Url::base() . '/policy'; ?>">Policy</a></li>   -->
                             <li><a href="<?= Url::base() . '/member'; ?>">Member</a></li>
                             <!-- <li><a href="<?= Url::base() . '/billing'; ?>">Blling</a></li> -->
+							 <li><a href="<?= Url::base() . '/create-member'; ?>">Add Member</a></li>
                         </ul>
                     </li>
 					
