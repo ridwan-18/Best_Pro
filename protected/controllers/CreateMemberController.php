@@ -624,9 +624,9 @@ class CreateMemberController extends Controller
 		$bmiKategori = '';
 		if ($bmi < 18.5) {
 			$bmiKategori = 'Berat badan kurang';
-		} else if ($bmi >= 18.5 && $bmi <= 24.9) {
+		} else if ($bmi >= 18.5 && $bmi <= 22.9) {
 			$bmiKategori = 'Normal';
-		} else if ($bmi >= 25 && $bmi <= 27) {
+		} else if ($bmi >= 23 && $bmi <= 24.9) {
 			$bmiKategori = 'Kelebihan berat badan';
 		} else if ($bmi >= 25) {
 			$bmiKategori = 'Obesitas';
