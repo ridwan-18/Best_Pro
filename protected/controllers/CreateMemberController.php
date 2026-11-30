@@ -707,6 +707,8 @@ class CreateMemberController extends Controller
 		$model->personal_no = Personal::generatePersonalNo($name, $birth_date);;
 		$model->batch_no = str_pad($batchNo, 6, '0', STR_PAD_LEFT);
 		$model->age = $age;
+		$model->member_name = $name;
+		$model->date_of_birth = $birth_date;
 		$model->start_date = $start_date;
 		$model->end_date = $end_date;
 		$model->term = $term;
