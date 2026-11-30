@@ -97,10 +97,14 @@ class CreateMemberController extends Controller
 			'sort' => SORT_DESC,
 		]);
 
-		$models = BatchByPeserta::getAllProductionParticipant($paramsGetAllProduksi);
+		// $models = BatchByPeserta::getAllProductionParticipant($paramsGetAllProduksi);
 		
-		// $batch = 
-		$batch = Batch::getAll([
+		// // $batch = 
+		
+		
+		$batch = Batch::getAll($params);
+		
+		$models = Batch::getAll([
 			'policy_no' => $models->policy_no,
 			'batch_no' => $models->batch_no,
 			// 'member_status' => $memberStatus,
