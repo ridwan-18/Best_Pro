@@ -15,17 +15,34 @@ $user = User::findOne(['id' => $createdBy]);
 
 
 
-$policies = Policy::find()
-    ->alias('p')
+// $policies = Policy::find()
+    // ->alias('p')
+    // ->asArray()
+    // ->select([
+        // 'p.policy_no',
+        // 'partner.name AS partner'
+    // ])
+    // ->innerJoin('partner', 'partner.id = p.partner_id')
+    // ->innerJoin('user', 'FIND_IN_SET(partner.id, user.partner_id)')
+    // ->where(['user.id' => $user->id])
+    // ->orderBy(['p.id' => SORT_ASC])
+    // ->all();
+	
+	$partnerIds = array_filter(
+    explode(',', $user->partner_id)
+	);
+
+	$policies = Policy::find()
     ->asArray()
     ->select([
-        'p.policy_no',
+        'policy.id',
+        'policy.partner_id',
+        'policy.policy_no',
         'partner.name AS partner'
     ])
-    ->innerJoin('partner', 'partner.id = p.partner_id')
-    ->innerJoin('user', 'FIND_IN_SET(partner.id, user.partner_id)')
-    ->where(['user.id' => $user->id])
-    ->orderBy(['p.id' => SORT_ASC])
+    ->innerJoin('partner', 'partner.id = policy.partner_id')
+    ->where(['policy.partner_id' => $partnerIds])
+    ->orderBy(['policy.id' => SORT_ASC])
     ->all();
 
 
