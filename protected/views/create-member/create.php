@@ -21,16 +21,11 @@ $policies = Policy::find()
         Policy::tableName() . '.policy_no',
         Partner::tableName() . '.name AS partner'
     ])
-    ->innerJoin(
-        Partner::tableName(),
-        Partner::tableName() . '.id = ' . Policy::tableName() . '.partner_id'
-    )
-    ->innerJoin(
-        User::tableName(),
-        Partner::tableName() . '.id = ' . User::tableName() . '.partner_id'
-    )
-    ->where('FIND_IN_SET(' . Partner::tableName() . '.id, ' . User::tableName() . '.partner_id)')
-    ->andWhere([User::tableName() . '.id' => $user->id])
+    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' .  Policy::tableName() . '.partner_id')
+	->innerJoin(User::tableName(), Partner::tableName() . '.id = ' .  User::tableName() . '.partner_id')
+	->where([
+						User::tableName() . '.partner_id' => $user->partner_id
+					])
     ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
     ->all();
 
