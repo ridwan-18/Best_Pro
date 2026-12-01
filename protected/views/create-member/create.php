@@ -14,19 +14,27 @@ $user = User::findOne(['id' => $createdBy]);
 
 
 
-
 $policies = Policy::find()
+    ->alias('p')
     ->asArray()
     ->select([
-        Policy::tableName() . '.policy_no',
-        Partner::tableName() . '.name AS partner'
+        'p.policy_no',
+        'partner.name AS partner'
     ])
-    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' .  Policy::tableName() . '.partner_id')
-	->innerJoin(User::tableName(), Partner::tableName() . '.id = ' .  User::tableName() . '.partner_id')
-	->where([
-						User::tableName() . '.partner_id' => $user->partner_id
-					])
-    ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
+    ->innerJoin('partner', 'partner.id = p.partner_id')
+    ->where([
+        'p.partner_id' => new \yii\db\Expression(
+            'SELECT CAST(value AS UNSIGNED)
+             FROM JSON_TABLE(
+                CONCAT("[", REPLACE(
+                    (SELECT partner_id FROM user WHERE id = ' . (int)$user->id . '),
+                    ",", ","
+                ), "]"),
+                "$[*]" COLUMNS(value VARCHAR(20) PATH "$")
+             ) AS jt'
+        )
+    ])
+    ->orderBy(['p.id' => SORT_ASC])
     ->all();
 
 
