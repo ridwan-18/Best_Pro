@@ -16,17 +16,16 @@ $user = User::findOne(['id' => $createdBy]);
 
 
 $policies = Policy::find()
+    ->alias('p')
     ->asArray()
     ->select([
-        Policy::tableName() . '.policy_no',
-        Partner::tableName() . '.name AS partner'
+        'p.policy_no',
+        'partner.name AS partner'
     ])
-    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' .  Policy::tableName() . '.partner_id')
-	->innerJoin(User::tableName(), Partner::tableName() . '.id = ' .  User::tableName() . '.partner_id')
-	->where([
-						User::tableName() . '.partner_id' => $user->partner_id
-					])
-    ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
+    ->innerJoin('partner', 'partner.id = p.partner_id')
+    ->innerJoin('user', 'FIND_IN_SET(partner.id, user.partner_id)')
+    ->where(['user.id' => $user->id])
+    ->orderBy(['p.id' => SORT_ASC])
     ->all();
 
 
