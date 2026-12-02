@@ -11,18 +11,21 @@ $createdBy = Yii::$app->user->identity->id;
 $user = user::findOne(['id' => $createdBy]);
 
 
-$policies = Policy::find()
+$partnerIds = array_filter(
+    explode(',', $user->partner_id)
+	);
+
+	$policies = Policy::find()
     ->asArray()
     ->select([
-        Policy::tableName() . '.policy_no',
-        Partner::tableName() . '.name AS partner'
+        'policy.id',
+        'policy.partner_id',
+        'policy.policy_no',
+        'partner.name AS partner'
     ])
-    ->innerJoin(Partner::tableName(), Partner::tableName() . '.id = ' .  Policy::tableName() . '.partner_id')
-	->innerJoin(User::tableName(), Partner::tableName() . '.id = ' .  User::tableName() . '.partner_id')
-	->where([
-						User::tableName() . '.partner_id' => $user->partner_id
-					])
-    ->orderBy([Policy::tableName() . '.id' => SORT_ASC])
+    ->innerJoin('partner', 'partner.id = policy.partner_id')
+    ->where(['policy.partner_id' => $partnerIds])
+    ->orderBy(['policy.id' => SORT_ASC])
     ->all();
 	
 	
