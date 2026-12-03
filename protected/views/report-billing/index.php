@@ -2099,9 +2099,7 @@ $filters = [
     updateDigitalClock();
     setInterval(updateDigitalClock, 1000);
 	
-	setInterval(function () {
-    location.reload();
-	}, 5000);
+	
 })();
 </script>
 
