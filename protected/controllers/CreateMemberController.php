@@ -771,7 +771,7 @@ class CreateMemberController extends Controller
 		$model->discount_premium = $totalPremium;
 		$model->nett_premium = $totalPremium;
 		$model->medical_code = $quotationUwLimit->medical_code;
-		$model->em_premium = 0;
+		$model->extra_premium = $extraPremium ?? 0;
 		$model->member_status = $status;
 		$model->id_loan = $id_loan;
 		$model->created_by = Yii::$app->user->identity->id;
