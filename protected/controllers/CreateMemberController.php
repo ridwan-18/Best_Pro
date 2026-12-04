@@ -807,79 +807,210 @@ class CreateMemberController extends Controller
         return $this->redirect(['index']);
     }
 	
-	 public function actionCalculatePremium()
-    {
-        Yii::$app->response->format = Response::FORMAT_JSON;
-	
-        $policyNo = Yii::$app->request->post('policy_no');
-        $birthDate = Yii::$app->request->post('birth_date');
-        $startDate = Yii::$app->request->post('start_date');
-        $endDate = Yii::$app->request->post('end_date');
-        $sumInsured = (float) Yii::$app->request->post('sum_insured');
-	
+	public function actionCalculatePremium()
+	{
+		Yii::$app->response->format = Response::FORMAT_JSON;
 
-        if (!$policyNo || !$birthDate || !$startDate || !$endDate || !$sumInsured) {
-            return ['success' => false, 'message' => 'Incomplete data'];
-        }
-		$bmi = 0;
+		$request = Yii::$app->request;
+
+		$policyNo   = $request->post('policy_no');
+		$birthDate  = $request->post('birth_date');
+		$startDate  = $request->post('start_date');
+		$endDate    = $request->post('end_date');
+		$sumInsured = (float) $request->post('sum_insured');
+
+		// Ambil tinggi dan berat badan
+		$tinggiBadan = (float) $request->post('tinggi_badan');
+		$beratBadan  = (float) $request->post('berat_badan');
+
+		if (
+			!$policyNo ||
+			!$birthDate ||
+			!$startDate ||
+			!$endDate ||
+			$sumInsured <= 0 ||
+			$tinggiBadan <= 0 ||
+			$beratBadan <= 0
+		) {
+			return [
+				'success' => false,
+				'message' => 'Incomplete data'
+			];
+		}
+
+		// =====================================
+		// HITUNG BMI
+		// =====================================
+
 		$tinggiMeter = $tinggiBadan / 100;
+		$bmi = $beratBadan / ($tinggiMeter * $tinggiMeter);
 
-        if ($tinggiMeter > 0) {
-            $bmi = $beratBadan / ($tinggiMeter * $tinggiMeter);
-        }
+		// =====================================
+		// CARI POLICY
+		// =====================================
 
-        $policy = Policy::findOne(['policy_no' => $policyNo]);
-        if (!$policy) return ['success' => false, 'message' => 'Policy not found'];
+		$policy = Policy::findOne(['policy_no' => $policyNo]);
 
-        $quotation = Quotation::findOne(['id' => $policy->quotation_id]);
-        $quotationCommission = QuotationCommission::findOne(['quotation_id' => $policy->quotation_id]);
-        $quotationProduct = QuotationProduct::findOne(['quotation_id' => $policy->quotation_id]);
+		if (!$policy) {
+			return [
+				'success' => false,
+				'message' => 'Policy not found'
+			];
+		}
 
-        if (!$quotation || !$quotationCommission || !$quotationProduct) {
-            return ['success' => false, 'message' => 'Quotation data incomplete'];
-        }
+		$quotation = Quotation::findOne([
+			'id' => $policy->quotation_id
+		]);
 
-        $age = Member::getAge($quotation->age_calculate, $birthDate, $startDate);
-        $term = Member::getTerm($quotation->rate_type, $startDate, $endDate);
-		
+		$quotationCommission = QuotationCommission::findOne([
+			'quotation_id' => $policy->quotation_id
+		]);
+
+		$quotationProduct = QuotationProduct::findOne([
+			'quotation_id' => $policy->quotation_id
+		]);
+
+		if (!$quotation || !$quotationCommission || !$quotationProduct) {
+			return [
+				'success' => false,
+				'message' => 'Quotation data incomplete'
+			];
+		}
+
+		// =====================================
+		// HITUNG AGE DAN TERM
+		// =====================================
+
+		$age = Member::getAge(
+			$quotation->age_calculate,
+			$birthDate,
+			$startDate
+		);
+
+		$term = Member::getTerm(
+			$quotation->rate_type,
+			$startDate,
+			$endDate
+		);
+
+		// =====================================
+		// UW LIMIT
+		// =====================================
+
 		$quotationUwLimit = QuotationUwLimit::find()
-					->where(['quotation_id' => $policy->quotation_id])
-					->andWhere(['<=', 'min_age', $age])
-					->andWhere(['>=', 'max_age', $age])
-					->andWhere(['<=', 'min_si', $sumInsured])
-					->andWhere(['>=', 'max_si', $sumInsured])
-					->one();
+			->where(['quotation_id' => $policy->quotation_id])
+			->andWhere(['<=', 'min_age', $age])
+			->andWhere(['>=', 'max_age', $age])
+			->andWhere(['<=', 'min_si', $sumInsured])
+			->andWhere(['>=', 'max_si', $sumInsured])
+			->one();
 
-        $termYear = ($quotation->rate_type == \app\models\RateType::RATE_ROUND_UP) ? ceil($term / 12) : floor($term / 12);
+		// =====================================
+		// CARI RATE
+		// =====================================
 
-        if ($quotationProduct->rate_type == \app\models\ProductRateType::AGE_TERM) {
-            $quotationRate = QuotationRate::findOne([
-                'quotation_id' => $policy->quotation_id,
-                'age' => $age,
-                'term' => $term
-            ]);
-        } else {
-            $quotationRate = QuotationRate::findOne([
-                'quotation_id' => $policy->quotation_id,
-                'term' => ($quotationProduct->period_type == \app\models\PeriodType::ANNUALLY) ? $termYear : $term
-            ]);
-        }
+		$termYear = (
+			$quotation->rate_type == \app\models\RateType::RATE_ROUND_UP
+		) ? ceil($term / 12) : floor($term / 12);
 
-        if (!$quotationRate) return ['success' => false, 'message' => 'Rate not found'];
+		if ($quotationProduct->rate_type == \app\models\ProductRateType::AGE_TERM) {
 
-        $totalPremium = $sumInsured * $quotationRate->rate / 1000;
-        $discount = $totalPremium * $quotationCommission->discount / 100;
-        $nettPremium = $totalPremium - $discount;
+			$quotationRate = QuotationRate::findOne([
+				'quotation_id' => $policy->quotation_id,
+				'age' => $age,
+				'term' => $term
+			]);
 
-        return [
-            'success' => true,
-            'premium' => $totalPremium,
+		} else {
+
+			$quotationRate = QuotationRate::findOne([
+				'quotation_id' => $policy->quotation_id,
+				'term' => (
+					$quotationProduct->period_type == \app\models\PeriodType::ANNUALLY
+				) ? $termYear : $term
+			]);
+		}
+
+		if (!$quotationRate) {
+			return [
+				'success' => false,
+				'message' => 'Rate not found'
+			];
+		}
+
+		// =====================================
+		// HITUNG GROSS PREMIUM
+		// =====================================
+
+		$totalPremium = $sumInsured * $quotationRate->rate / 1000;
+
+		$discount = $totalPremium * $quotationCommission->discount / 100;
+
+		$nettPremium = $totalPremium - $discount;
+
+		// =====================================
+		// HITUNG EXTRA PREMI BERDASARKAN BMI
+		// =====================================
+
+		$extraPercentage = 0;
+
+		if ($bmi < 18.5) {
+
+			$extraPercentage = 10;
+
+		} elseif ($bmi >= 25 && $bmi <= 29.9) {
+
+			$extraPercentage = 15;
+
+		} elseif ($bmi >= 30 && $bmi <= 34.9) {
+
+			$extraPercentage = 25;
+
+		} elseif ($bmi >= 35 && $bmi <= 39.9) {
+
+			$extraPercentage = 50;
+
+		} elseif ($bmi >= 40) {
+
+			$extraPercentage = 100;
+
+		}
+
+		// Nilai Extra Premi berdasarkan Gross Premium
+		$extraPremium = $totalPremium * $extraPercentage / 100;
+
+		// =====================================
+		// RESPONSE
+		// =====================================
+
+		return [
+			'success' => true,
+
+			'premium' => $totalPremium,
+			'premium_formatted' => 'Rp ' . number_format($totalPremium, 0, ',', '.'),
+
 			'rate' => $quotationRate->rate,
-			'uw_limit' => $quotationUwLimit->medical_code,
-            'premium_formatted' => 'Rp ' . number_format($totalPremium, 0, ',', '.'),
-			'bmi' => $bmi,
-        ];
-    }
+
+			'uw_limit' => $quotationUwLimit
+				? $quotationUwLimit->medical_code
+				: '-',
+
+			'bmi' => round($bmi, 2),
+
+			'extra_percentage' => $extraPercentage,
+
+			'extra_premium' => $extraPremium,
+
+			'extra_premium_formatted' => 'Rp ' . number_format(
+				$extraPremium,
+				0,
+				',',
+				'.'
+			),
+
+			'nett_premium' => $nettPremium
+		];
+	}
 
 	public function actionUpload()
 	{
