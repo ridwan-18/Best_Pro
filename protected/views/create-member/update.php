@@ -1,11 +1,11 @@
 
 <?php
-
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use app\widgets\Alert;
+use app\models\Member;
 use app\models\Policy;
-use app\models\Partner;
+use app\models\User;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 
