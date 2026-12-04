@@ -9,27 +9,24 @@ use app\models\Partner;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 
-$this->title = 'Update Data Member - ' . Yii::$app->name;
-
-
-// =====================================
-// AMBIL POLICY
-// =====================================
+$createdBy = Yii::$app->user->identity->id;
+$user = User::findOne(['id' => $createdBy]);
+$partnerIds = array_filter(
+    explode(',', $user->partner_id)
+);
 
 $policies = Policy::find()
+    ->asArray()
     ->select([
-        Policy::tableName() . '.id',
-        Policy::tableName() . '.policy_no'
+        'policy.id',
+        'policy.partner_id',
+        'policy.policy_no',
+        'partner.name AS partner'
     ])
-    ->innerJoin(
-        Partner::tableName(),
-        Partner::tableName() . '.id = ' . Policy::tableName() . '.partner_id'
-    )
-    ->orderBy([
-        Policy::tableName() . '.id' => SORT_ASC
-    ])
+    ->innerJoin('partner', 'partner.id = policy.partner_id')
+    ->where(['policy.partner_id' => $partnerIds])
+    ->orderBy(['policy.id' => SORT_ASC])
     ->all();
-
 
 // Gunakan policy_no sebagai value dropdown
 $policyOptions = ArrayHelper::map(
@@ -38,11 +35,16 @@ $policyOptions = ArrayHelper::map(
     'policy_no'
 );
 
+$options = [];
 
-// =====================================
-// URL AJAX
-// =====================================
-
+foreach ($policies as $policy) {
+    $options[] = [
+        'value' => $policy['policy_no'],
+        'label' => $policy['policy_no'] . ' - ' . $policy['partner']
+    ];
+}
+$policyOptions = ArrayHelper::map($options, 'value', 'label');
+$this->title = 'Update Data Member - ' . Yii::$app->name;
 $calculateUrl = Url::to(['create-member/calculate-premium']);
 
 ?>
@@ -52,21 +54,13 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
     <div class="card shadow-sm">
 
         <div class="card-body">
-
             <?= Alert::widget() ?>
-
-
             <?php $form = ActiveForm::begin([
                 'id' => 'member-form',
                 'options' => [
                     'class' => 'row g-3'
                 ],
             ]); ?>
-
-
-            <!-- ================================= -->
-            <!-- POLICY -->
-            <!-- ================================= -->
 
             <div class="col-12">
 
@@ -79,42 +73,22 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- HEADER -->
-            <!-- ================================= -->
 
             <div class="col-12">
 
                 <div class="card-header mt-3 mb-3">
-
                     <h4 class="m-0">Update Data Member</h4>
-
                 </div>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ROW 1
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <?= $form->field($model, 'id_loan')->textInput() ?>
-
             </div>
-
 
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'name')->textInput() ?>
-
             </div>
-
 
             <div class="col-md-4">
 
@@ -125,16 +99,9 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ROW 2
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <?= $form->field($model, 'start_date')->input(
                     'date',
                     [
@@ -142,12 +109,9 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
 
-
             <div class="col-md-4">
-
                 <?= $form->field($model, 'end_date')->input(
                     'date',
                     [
@@ -155,9 +119,7 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
-
 
             <div class="col-md-4">
 
@@ -169,13 +131,7 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onkeyup' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- ROW 3
-            <!-- ================================= -->
 
             <div class="col-md-4">
 
@@ -183,24 +139,14 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
 
             </div>
 
-
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'phone')->input('number') ?>
-
             </div>
 
 
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'address')->textInput() ?>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- ROW 4 : BMI
-            <!-- ================================= -->
 
             <div class="col-md-4">
 
@@ -213,9 +159,7 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'min' => 1
                     ]
                 ) ?>
-
             </div>
-
 
             <div class="col-md-4">
 
@@ -228,42 +172,21 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'min' => 1
                     ]
                 ) ?>
-
             </div>
-
 
             <div class="col-md-4">
-
                 <label class="form-label">BMI</label>
-
                 <div id="bmi-display"
                      class="p-2 border rounded bg-light">
-
-                    -
-
+                   -
                 </div>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- PREMIUM CALCULATION HEADER
-            <!-- ================================= -->
 
             <div class="col-12">
-
                 <div class="card-header mt-3 mb-3">
-
                     <h5 class="m-0">Premium Calculation</h5>
-
                 </div>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- GROSS PREMIUM
-            <!-- ================================= -->
 
             <div class="col-md-4 mt-3">
 
@@ -271,53 +194,25 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
 
                 <div id="premium-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- RATE PREMIUM
-            <!-- ================================= -->
-
             <div class="col-md-4 mt-3">
-
                 <label class="form-label">Rate Premium</label>
-
                 <div id="rate-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- UW LIMIT
-            <!-- ================================= -->
 
             <div class="col-md-4 mt-3">
-
                 <label class="form-label">UW Limit</label>
-
                 <div id="uw-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- EXTRA PREMIUM
-            <!-- ================================= -->
 
             <div class="col-md-4 mt-3">
 
@@ -332,39 +227,24 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
 
             </div>
 
-
-            <!-- ================================= -->
-            <!-- SUBMIT
-            <!-- ================================= -->
-
             <div class="col-12 text-end mt-3">
-
                 <?= Html::submitButton(
                     'Update',
                     [
                         'class' => 'btn btn-success'
                     ]
                 ) ?>
-
             </div>
 
-
             <?php ActiveForm::end(); ?>
-
         </div>
-
     </div>
-
 </div>
 
 
 <?php
 
 $js = <<<JS
-
-// =====================================
-// UPDATE PREMIUM
-// =====================================
 
 window.updatePremium = function() {
 
@@ -381,11 +261,6 @@ window.updatePremium = function() {
     var endDate = $('#member-end_date').val();
 
     var policyNo = $('#member-policy_no').val();
-
-
-    // =====================================
-    // HITUNG BMI
-    // =====================================
 
     var bmi = 0;
 
@@ -436,11 +311,6 @@ window.updatePremium = function() {
 
     }
 
-
-    // =====================================
-    // VALIDASI DATA
-    // =====================================
-
     if (
         !policyNo ||
         !birthDate ||
@@ -465,11 +335,6 @@ window.updatePremium = function() {
         return;
     }
 
-
-    // =====================================
-    // RESET DISPLAY
-    // =====================================
-
     $('#premium-display').html('Calculating...');
 
     $('#rate-display').html('Calculating...');
@@ -477,11 +342,6 @@ window.updatePremium = function() {
     $('#uw-display').html('Calculating...');
 
     $('#extra-display').html('Calculating...');
-
-
-    // =====================================
-    // AJAX CALCULATE PREMIUM
-    // =====================================
 
     $.ajax({
 
@@ -573,21 +433,11 @@ window.updatePremium = function() {
 
 };
 
-
-// =====================================
-// JALANKAN SAAT HALAMAN DIBUKA
-// =====================================
-
 $(document).ready(function() {
 
     updatePremium();
 
 });
-
-
-// =====================================
-// SELECT2 SUPPORT
-// =====================================
 
 $(document).on('select2:select', '#member-policy_no', function() {
 
