@@ -654,6 +654,32 @@ class CreateMemberController extends Controller
 			$bmiKategori = 'Obesitas kelas 3';
 		}
 		
+		$extraPercentage = 0;
+
+		if ($bmi < 18.5) {
+
+			$extraPercentage = 10;
+
+		} elseif ($bmi >= 25 && $bmi <= 29.9) {
+
+			$extraPercentage = 15;
+
+		} elseif ($bmi >= 30 && $bmi <= 34.9) {
+
+			$extraPercentage = 25;
+
+		} elseif ($bmi >= 35 && $bmi <= 39.9) {
+
+			$extraPercentage = 50;
+
+		} elseif ($bmi >= 40) {
+
+			$extraPercentage = 100;
+
+		}
+
+		
+		
 		$policy = Policy::findOne(['policy_no' => $policyNo]);
 		
 		if (!$policy) {
@@ -714,6 +740,8 @@ class CreateMemberController extends Controller
 		}
 		
         $totalPremium = $sum_insured * $quotationRate->rate / 1000;
+		$extraPremium = $totalPremium * $extraPercentage / 100;
+
 		
 		$personal->personal_no = Personal::generatePersonalNo($name, $birth_date);
 		$personal->name = $name;
@@ -838,16 +866,8 @@ class CreateMemberController extends Controller
 			];
 		}
 
-		// =====================================
-		// HITUNG BMI
-		// =====================================
-
 		$tinggiMeter = $tinggiBadan / 100;
 		$bmi = $beratBadan / ($tinggiMeter * $tinggiMeter);
-
-		// =====================================
-		// CARI POLICY
-		// =====================================
 
 		$policy = Policy::findOne(['policy_no' => $policyNo]);
 
@@ -877,10 +897,6 @@ class CreateMemberController extends Controller
 			];
 		}
 
-		// =====================================
-		// HITUNG AGE DAN TERM
-		// =====================================
-
 		$age = Member::getAge(
 			$quotation->age_calculate,
 			$birthDate,
@@ -893,10 +909,6 @@ class CreateMemberController extends Controller
 			$endDate
 		);
 
-		// =====================================
-		// UW LIMIT
-		// =====================================
-
 		$quotationUwLimit = QuotationUwLimit::find()
 			->where(['quotation_id' => $policy->quotation_id])
 			->andWhere(['<=', 'min_age', $age])
@@ -904,10 +916,6 @@ class CreateMemberController extends Controller
 			->andWhere(['<=', 'min_si', $sumInsured])
 			->andWhere(['>=', 'max_si', $sumInsured])
 			->one();
-
-		// =====================================
-		// CARI RATE
-		// =====================================
 
 		$termYear = (
 			$quotation->rate_type == \app\models\RateType::RATE_ROUND_UP
@@ -938,19 +946,9 @@ class CreateMemberController extends Controller
 			];
 		}
 
-		// =====================================
-		// HITUNG GROSS PREMIUM
-		// =====================================
-
 		$totalPremium = $sumInsured * $quotationRate->rate / 1000;
-
 		$discount = $totalPremium * $quotationCommission->discount / 100;
-
 		$nettPremium = $totalPremium - $discount;
-
-		// =====================================
-		// HITUNG EXTRA PREMI BERDASARKAN BMI
-		// =====================================
 
 		$extraPercentage = 0;
 
@@ -976,38 +974,26 @@ class CreateMemberController extends Controller
 
 		}
 
-		// Nilai Extra Premi berdasarkan Gross Premium
 		$extraPremium = $totalPremium * $extraPercentage / 100;
-
-		// =====================================
-		// RESPONSE
-		// =====================================
 
 		return [
 			'success' => true,
-
 			'premium' => $totalPremium,
 			'premium_formatted' => 'Rp ' . number_format($totalPremium, 0, ',', '.'),
-
 			'rate' => $quotationRate->rate,
-
 			'uw_limit' => $quotationUwLimit
 				? $quotationUwLimit->medical_code
 				: '-',
 
 			'bmi' => round($bmi, 2),
-
 			'extra_percentage' => $extraPercentage,
-
 			'extra_premium' => $extraPremium,
-
 			'extra_premium_formatted' => 'Rp ' . number_format(
 				$extraPremium,
 				0,
 				',',
 				'.'
 			),
-
 			'nett_premium' => $nettPremium
 		];
 	}

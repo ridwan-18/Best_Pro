@@ -13,7 +13,6 @@ use yii\helpers\Url;
 $createdBy = Yii::$app->user->identity->id;
 $user = User::findOne(['id' => $createdBy]);
 
-
 $partnerIds = array_filter(
     explode(',', $user->partner_id)
 );
@@ -39,22 +38,14 @@ foreach ($policies as $policy) {
         'label' => $policy['policy_no'] . ' - ' . $policy['partner']
     ];
 }
-
 $policyOptions = ArrayHelper::map($options, 'value', 'label');
-
 $this->title = 'Input Data Member - ' . Yii::$app->name;
-
-// AJAX URL
 $calculateUrl = Url::to(['create-member/calculate-premium']);
-
 ?>
 
 <div class="member-create">
-
     <div class="card shadow-sm">
-
         <div class="card-body">
-
             <?= Alert::widget() ?>
 
             <?php $form = ActiveForm::begin([
@@ -64,12 +55,7 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                 ],
             ]); ?>
 
-            <!-- ================================= -->
-            <!-- POLICY DROPDOWN -->
-            <!-- ================================= -->
-
             <div class="col-12">
-
                 <?= $form->field($model, 'policy_no')->dropDownList(
                     $policyOptions,
                     [
@@ -79,43 +65,23 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- HEADER -->
-            <!-- ================================= -->
 
             <div class="col-12">
-
                 <div class="card-header mt-3 mb-3">
-
                     <h4 class="m-0">Input Data Member</h4>
-
                 </div>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ROW 1 -->
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <?= $form->field($model, 'id_loan')->textInput() ?>
-
             </div>
 
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'name')->textInput() ?>
-
             </div>
 
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'birth_date')->input(
                     'date',
                     [
@@ -124,13 +90,7 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- ROW 2 -->
-            <!-- ================================= -->
 
             <div class="col-md-4">
 
@@ -159,7 +119,6 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
             </div>
 
             <div class="col-md-4">
-
                 <?= $form->field($model, 'sum_insured')->input(
                     'number',
                     [
@@ -167,39 +126,20 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'onchange' => 'updatePremium()'
                     ]
                 ) ?>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ROW 3 -->
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'id_card_no')->input('number') ?>
-
             </div>
 
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'phone')->input('number') ?>
-
             </div>
-
             <div class="col-md-4">
-
                 <?= $form->field($personal, 'address')->textInput() ?>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- ROW 4 : BMI -->
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <?= $form->field($model, 'tinggi_badan')->input(
                     'number',
                     [
@@ -209,11 +149,9 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'min' => 1
                     ]
                 ) ?>
-
             </div>
 
             <div class="col-md-4">
-
                 <?= $form->field($model, 'berat_badan')->input(
                     'number',
                     [
@@ -223,65 +161,37 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                         'min' => 1
                     ]
                 ) ?>
-
             </div>
 
             <div class="col-md-4">
-
                 <label class="form-label">BMI</label>
-
                 <div id="bmi-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
-
-
-            <!-- ================================= -->
-            <!-- PREMIUM CALCULATION -->
-            <!-- ================================= -->
 
             <div class="col-12">
-
                 <div class="card-header mt-3 mb-3">
-
                     <h5 class="m-0">Premium Calculation</h5>
-
                 </div>
-
             </div>
 
-
             <div class="col-md-4">
-
                 <label class="form-label">Gross Premium</label>
-
                 <div id="premium-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
-
 
             <div class="col-md-4">
-
                 <label class="form-label">Rate Premium</label>
-
                 <div id="rate-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
-
 
             <div class="col-md-4">
 
@@ -289,87 +199,48 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
 
                 <div id="uw-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- EXTRA PREMIUM -->
-            <!-- ================================= -->
-
             <div class="col-md-4">
-
                 <label class="form-label">
                     Extra Premi
                 </label>
-
                 <div id="extra-display"
                      class="p-2 border rounded bg-light">
-
                     -
-
                 </div>
-
             </div>
 
-
-            <!-- ================================= -->
-            <!-- SUBMIT -->
-            <!-- ================================= -->
-
             <div class="col-12 text-end mt-3">
-
                 <?= Html::submitButton(
                     'Submit',
                     [
                         'class' => 'btn btn-primary'
                     ]
                 ) ?>
-
             </div>
 
-
             <?php ActiveForm::end(); ?>
-
         </div>
-
     </div>
 
 </div>
-
 
 <?php
 
 $script = <<< JS
 
-// =====================================
-// UPDATE PREMIUM
-// =====================================
-
 window.updatePremium = function() {
 
     var policyNo = $('#member-policy_no').val();
-
     var birthDate = $('#personal-birth_date').val();
-
     var startDate = $('#member-start_date').val();
-
     var endDate = $('#member-end_date').val();
-
     var sumInsured = $('#member-sum_insured').val();
-
     var beratbadan = $('#member-berat_badan').val();
-
     var tinggibadan = $('#member-tinggi_badan').val();
-
-
-    // =====================================
-    // VALIDASI INPUT
-    // =====================================
 
     if (
         !policyNo ||
@@ -385,146 +256,79 @@ window.updatePremium = function() {
     ) {
 
         $('#premium-display').html('-');
-
         $('#rate-display').html('-');
-
         $('#uw-display').html('-');
-
         $('#bmi-display').html('-');
-
         $('#extra-display').html('-');
-
         return;
     }
 
-
-    // =====================================
-    // HITUNG BMI
-    // =====================================
-
     var tinggiMeter = parseFloat(tinggibadan) / 100;
-
     var berat = parseFloat(beratbadan);
-
     var bmi = berat / (tinggiMeter * tinggiMeter);
-
-
-    // =====================================
-    // KATEGORI BMI
-    // =====================================
 
     var bmiKategori = '';
 
     if (bmi < 18.5) {
-
         bmiKategori = 'Berat badan kurang';
-
     } else if (bmi >= 18.5 && bmi <= 24.9) {
-
         bmiKategori = 'Ideal';
-
     } else if (bmi >= 25 && bmi <= 29.9) {
-
         bmiKategori = 'Overweight';
-
     } else if (bmi >= 30 && bmi <= 34.9) {
-
         bmiKategori = 'Obesitas kelas 1';
-
     } else if (bmi >= 35 && bmi <= 39.9) {
-
         bmiKategori = 'Obesitas kelas 2';
-
     } else if (bmi >= 40) {
-
         bmiKategori = 'Obesitas kelas 3';
-
     }
-
 
     $('#bmi-display').html(
         bmi.toFixed(2) + ' (' + bmiKategori + ')'
     );
 
-
-    // =====================================
-    // RESET DISPLAY
-    // =====================================
-
     $('#premium-display').html('Calculating...');
-
     $('#rate-display').html('...');
-
     $('#uw-display').html('...');
-
     $('#extra-display').html('Calculating...');
 
-
-    // =====================================
-    // AJAX CALCULATE PREMIUM
-    // =====================================
-
     $.ajax({
-
         url: '{$calculateUrl}',
-
         type: 'POST',
-
         dataType: 'json',
-
         data: {
-
             policy_no: policyNo,
-
             birth_date: birthDate,
-
             start_date: startDate,
-
             end_date: endDate,
-
             sum_insured: sumInsured,
-
             berat_badan: beratbadan,
-
             tinggi_badan: tinggibadan
-
         },
 
         success: function(data) {
 
             if (data.success) {
-
-                // Gross Premium
                 $('#premium-display').html(
                     data.premium_formatted
                 );
-
-                // Rate Premium
                 $('#rate-display').html(
                     data.rate
                 );
-
-                // UW Limit
                 $('#uw-display').html(
                     data.uw_limit || '-'
                 );
-
-                // Extra Premi
                 $('#extra-display').html(
                     data.extra_premium_formatted +
                     ' (' + data.extra_percentage + '%)'
                 );
 
             } else {
-
                 $('#premium-display').html(
                     data.message
                 );
-
                 $('#rate-display').html('-');
-
                 $('#uw-display').html('-');
-
                 $('#extra-display').html('-');
 
             }
@@ -532,27 +336,16 @@ window.updatePremium = function() {
         },
 
         error: function(xhr) {
-
             console.error(xhr.responseText);
-
             $('#premium-display').html(
                 'Error calculating premium'
             );
-
             $('#rate-display').html('-');
-
             $('#uw-display').html('-');
-
             $('#extra-display').html('-');
-
         }
-
     });
-
 };
-
 JS;
-
 $this->registerJs($script, \yii\web\View::POS_END);
-
 ?>
