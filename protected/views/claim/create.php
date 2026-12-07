@@ -91,8 +91,8 @@ $placeOfDeaths = ArrayHelper::map($placeOfDeaths, 'name', 'name');
                 </div>
                 <div class="col-md-6">
                     <p><b>Member No:</b> <?= $get_member->member_no ?></p>
-                    <p><b>Name:</b> <?= $personal->name ?></p>
-                    <p><b>DOB:</b> <?= $personal->birth_date ?></p>
+                    <p><b>Name:</b> <?= $get_member->member_name ?></p>
+                    <p><b>DOB:</b> <?= $member_name->date_of_birth ?></p>
                     <p><b>Age:</b> <?= $get_member->age ?></p>
                 </div>
             </div>
