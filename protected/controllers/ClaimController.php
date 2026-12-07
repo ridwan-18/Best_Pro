@@ -464,103 +464,103 @@ class ClaimController extends Controller
 // echo '</pre>';
 // die;
 
-		$loginResponse = $claim->callAPIPostMemberLogin();
+		// $loginResponse = $claim->callAPIPostMemberLogin();
 
-		if (
-			!is_array($loginResponse) ||
-			empty($loginResponse['token'])
-		) {
-			Yii::error([
-				'claim_id' => $claim->id,
-				'response' => $loginResponse,
-			]);
+		// if (
+			// !is_array($loginResponse) ||
+			// empty($loginResponse['token'])
+		// ) {
+			// Yii::error([
+				// 'claim_id' => $claim->id,
+				// 'response' => $loginResponse,
+			// ]);
 
-			Yii::$app->session->setFlash(
-				'error',
-				'Gagal mendapatkan token API.'
-			);
+			// Yii::$app->session->setFlash(
+				// 'error',
+				// 'Gagal mendapatkan token API.'
+			// );
 
-			return $this->redirect([
-				'index',
-				'id' => $claim->id,
-			]);
-		}
+			// return $this->redirect([
+				// 'index',
+				// 'id' => $claim->id,
+			// ]);
+		// }
 
-		$token = $loginResponse['token'];
+		// $token = $loginResponse['token'];
 
-		$data = [
-			'kepesertaan_id' => $member->member_no,
-			'tanggal_meninggal' => $claim->incident_date,
-			'nilai_klaim' => $claim->estimated_amount,
-			'jenis_klaim' => $claim->claim_reason,
-			'tempat_dan_sebab' => $claim->place_of_death,
-			'sebab' => $claim->disease,
-			'id' => $claim->id,
-		];
-
-
-		$peserta = [
-			'no_peserta' => $member->member_no,
-		];
+		// $data = [
+			// 'kepesertaan_id' => $member->member_no,
+			// 'tanggal_meninggal' => $claim->incident_date,
+			// 'nilai_klaim' => $claim->estimated_amount,
+			// 'jenis_klaim' => $claim->claim_reason,
+			// 'tempat_dan_sebab' => $claim->place_of_death,
+			// 'sebab' => $claim->disease,
+			// 'id' => $claim->id,
+		// ];
 
 
-		$apiResponse = $claim->callAPIPostMemberClaimPush(
-			$token,
-			$policy->policy_no,
-			$data,
-			$peserta,
-			$apiFiles['formulir_pengajuan_klaim'],
-			$apiFiles['surat_keterangan_meninggal_kelurahan'],
-			$apiFiles['surat_keterangan_meninggal_rs'],
-			$apiFiles['copy_ktp'],
-			$apiFiles['copy_ktp_ahli_waris'],
-			$apiFiles['resume_medis'],
-			$apiFiles['daftar_angsuran'],
-			$apiFiles['copy_akad_pembiayaan'],
-			$apiFiles['surat_kuasa'],
-			$apiFiles['surat_keterangan_ahli_waris'],
-			$apiFiles['surat_dari_pemegang_polis'],
-			$apiFiles['dokumen_lain']
-		);
-
-		if (!is_array($apiResponse)) {
-			Yii::error([
-				'claim_id' => $claim->id,
-				'response' => $apiResponse,
-			]);
-
-			Yii::$app->session->setFlash(
-				'error',
-				'Response API Claim tidak valid.'
-			);
-
-			return $this->redirect([
-				'index',
-				'id' => $claim->id,
-			]);
-		}
+		// $peserta = [
+			// 'no_peserta' => $member->member_no,
+		// ];
 
 
-		if (
-			isset($apiResponse['validate']) &&
-			!empty($apiResponse['validate'])
-		) {
-			Yii::error([
-				'claim_id' => $claim->id,
-				'api_response' => $apiResponse,
-			]);
+		// $apiResponse = $claim->callAPIPostMemberClaimPush(
+			// $token,
+			// $policy->policy_no,
+			// $data,
+			// $peserta,
+			// $apiFiles['formulir_pengajuan_klaim'],
+			// $apiFiles['surat_keterangan_meninggal_kelurahan'],
+			// $apiFiles['surat_keterangan_meninggal_rs'],
+			// $apiFiles['copy_ktp'],
+			// $apiFiles['copy_ktp_ahli_waris'],
+			// $apiFiles['resume_medis'],
+			// $apiFiles['daftar_angsuran'],
+			// $apiFiles['copy_akad_pembiayaan'],
+			// $apiFiles['surat_kuasa'],
+			// $apiFiles['surat_keterangan_ahli_waris'],
+			// $apiFiles['surat_dari_pemegang_polis'],
+			// $apiFiles['dokumen_lain']
+		// );
 
-			Yii::$app->session->setFlash(
-				'error',
-				'API Claim gagal: ' .
-				json_encode($apiResponse['validate'])
-			);
+		// if (!is_array($apiResponse)) {
+			// Yii::error([
+				// 'claim_id' => $claim->id,
+				// 'response' => $apiResponse,
+			// ]);
 
-			return $this->redirect([
-				'index',
-				'id' => $claim->id,
-			]);
-		}
+			// Yii::$app->session->setFlash(
+				// 'error',
+				// 'Response API Claim tidak valid.'
+			// );
+
+			// return $this->redirect([
+				// 'index',
+				// 'id' => $claim->id,
+			// ]);
+		// }
+
+
+		// if (
+			// isset($apiResponse['validate']) &&
+			// !empty($apiResponse['validate'])
+		// ) {
+			// Yii::error([
+				// 'claim_id' => $claim->id,
+				// 'api_response' => $apiResponse,
+			// ]);
+
+			// Yii::$app->session->setFlash(
+				// 'error',
+				// 'API Claim gagal: ' .
+				// json_encode($apiResponse['validate'])
+			// );
+
+			// return $this->redirect([
+				// 'index',
+				// 'id' => $claim->id,
+			// ]);
+		// }
 
 		Yii::$app->session->setFlash(
 			'success',
