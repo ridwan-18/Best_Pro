@@ -28,9 +28,6 @@ AppAsset::register($this);
 
     <style>
 
-/* ==========================================
-   GLOBAL BACKGROUND
-========================================== */
 
 html,
 body {
@@ -42,10 +39,6 @@ body.account-pages {
     background: #061526 !important;
     overflow-x: hidden;
 }
-
-/* ==========================================
-   CHRISTMAS BACKGROUND
-========================================== */
 
 .accountbg.christmas-background {
     position: fixed;
@@ -69,9 +62,6 @@ body.account-pages {
         );
 }
 
-/* ==========================================
-   GOLDEN GLOW
-========================================== */
 
 .background-glow {
     position: absolute;
@@ -89,9 +79,7 @@ body.account-pages {
     animation: backgroundGlow 5s ease-in-out infinite alternate;
 }
 
-/* ==========================================
-   FALLING SNOW
-========================================== */
+
 
 .background-snow {
     position: absolute;
@@ -133,9 +121,6 @@ body.account-pages {
     animation-delay: -6s;
 }
 
-/* ==========================================
-   CHRISTMAS LIGHTS
-========================================== */
 
 .background-lights {
     position: absolute;
@@ -187,9 +172,6 @@ body.account-pages {
     animation-delay: .9s;
 }
 
-/* ==========================================
-   GOLDEN FIREWORKS
-========================================== */
 
 .background-firework {
     position: absolute;
@@ -238,9 +220,6 @@ body.account-pages {
     animation-delay: 1.6s;
 }
 
-/* ==========================================
-   DECORATIVE STARS
-========================================== */
 
 .background-stars {
     position: absolute;
@@ -281,9 +260,6 @@ body.account-pages {
     animation-delay: 2s;
 }
 
-/* ==========================================
-   LOGIN CONTENT
-========================================== */
 
 .wrapper-page.account-page-full {
     position: relative;
@@ -299,9 +275,6 @@ body.account-pages {
         0 1px 5px rgba(0, 0, 0, .5);
 }
 
-/* ==========================================
-   ANIMATIONS
-========================================== */
 
 @keyframes snowFall {
 
@@ -380,9 +353,6 @@ body.account-pages {
 
 }
 
-/* ==========================================
-   RESPONSIVE MOBILE
-========================================== */
 
 @media (max-width: 576px) {
 
@@ -406,9 +376,6 @@ body.account-pages {
 
 }
 
-/* ==========================================
-   REDUCE MOTION
-========================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -431,28 +398,11 @@ body.account-pages {
     <?php $this->beginBody() ?>
 
 
-    <!-- ======================================
-         CHRISTMAS ANIMATED BACKGROUND
-    ======================================= -->
-
     <div class="accountbg christmas-background">
-
-        <!-- GOLDEN GLOW -->
-
         <div class="background-glow"></div>
-
-
-        <!-- FALLING SNOW -->
-
         <div class="background-snow snow-layer-1"></div>
-
         <div class="background-snow snow-layer-2"></div>
-
         <div class="background-snow snow-layer-3"></div>
-
-
-        <!-- CHRISTMAS LIGHTS -->
-
         <div class="background-lights">
 
             <span></span>
@@ -465,11 +415,7 @@ body.account-pages {
             <span></span>
             <span></span>
             <span></span>
-
         </div>
-
-
-        <!-- FIREWORKS -->
 
         <div class="background-firework firework-left"></div>
 
@@ -477,8 +423,6 @@ body.account-pages {
 
         <div class="background-firework firework-center"></div>
 
-
-        <!-- STARS -->
 
         <div class="background-stars">
 
@@ -497,17 +441,8 @@ body.account-pages {
     </div>
 
 
-    <!-- ======================================
-         LOGIN CONTENT
-    ======================================= -->
-
     <div class="wrapper-page account-page-full">
-
         <?= $content ?>
-
-
-        <!-- COPYRIGHT -->
-
         <div class="m-t-40 text-center">
 
             <p class="account-copyright">
@@ -515,9 +450,7 @@ body.account-pages {
             </p>
 
         </div>
-
     </div>
-
 
     <?php $this->endBody() ?>
 
