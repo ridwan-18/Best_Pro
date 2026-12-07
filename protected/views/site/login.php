@@ -12,9 +12,6 @@ $this->title = 'Login - ' . Yii::$app->name;
 
 <style>
 
-/* ==========================================
-   GLOBAL
-========================================== */
 
 html,
 body {
@@ -34,9 +31,6 @@ body.account-pages {
     );
 }
 
-/* ==========================================
-   LOGIN BACKGROUND - CENTER
-========================================== */
 
 .site-login {
     width: 100%;
@@ -57,9 +51,6 @@ body.account-pages {
     );
 }
 
-/* ==========================================
-   LOGIN CARD
-========================================== */
 
 .site-login .card {
     width: 100%;
@@ -84,9 +75,6 @@ body.account-pages {
     background: #fff;
 }
 
-/* ==========================================
-   CHRISTMAS BANNER
-========================================== */
 
 .christmas-animation {
     position: relative;
@@ -110,9 +98,6 @@ body.account-pages {
     justify-content: center;
 }
 
-/* ==========================================
-   CHRISTMAS MESSAGE
-========================================== */
 
 .christmas-message {
     position: relative;
@@ -155,9 +140,6 @@ body.account-pages {
     margin-bottom: 0;
 }
 
-/* ==========================================
-   SNOW ANIMATION
-========================================== */
 
 .snow {
     position: absolute;
@@ -193,9 +175,6 @@ body.account-pages {
     opacity: .3;
 }
 
-/* ==========================================
-   CHRISTMAS LIGHTS
-========================================== */
 
 .christmas-lights {
     position: absolute;
@@ -240,9 +219,6 @@ body.account-pages {
     animation-delay: .8s;
 }
 
-/* ==========================================
-   LOGIN FORM
-========================================== */
 
 .site-login .card-box {
     padding: 40px !important;
@@ -273,9 +249,6 @@ body.account-pages {
     object-fit: contain;
 }
 
-/* ==========================================
-   ANIMATIONS
-========================================== */
 
 @keyframes snowfall {
 
@@ -327,9 +300,6 @@ body.account-pages {
 
 }
 
-/* ==========================================
-   MOBILE RESPONSIVE
-========================================== */
 
 @media (max-width: 576px) {
 
@@ -365,9 +335,6 @@ body.account-pages {
 
 }
 
-/* ==========================================
-   SMALL SCREEN
-========================================== */
 
 @media (max-height: 650px) {
 
@@ -394,19 +361,12 @@ body.account-pages {
 </style>
 
 
-<!-- ==========================================
-     LOGIN PAGE
-========================================== -->
-
 <div class="site-login">
 
     <div class="card">
 
-        <!-- CHRISTMAS ANIMATION -->
-
         <div class="christmas-animation">
 
-            <!-- SNOW -->
 
             <div class="snow snow-1"></div>
 
@@ -414,8 +374,6 @@ body.account-pages {
 
             <div class="snow snow-3"></div>
 
-
-            <!-- CHRISTMAS LIGHTS -->
 
             <div class="christmas-lights">
 
@@ -429,8 +387,6 @@ body.account-pages {
 
             </div>
 
-
-            <!-- CHRISTMAS MESSAGE -->
 
             <div class="christmas-message">
 
@@ -454,8 +410,6 @@ body.account-pages {
 
         </div>
 
-
-        <!-- LOGIN CONTENT -->
 
         <div class="card-block">
 
