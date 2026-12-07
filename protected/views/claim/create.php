@@ -17,6 +17,7 @@ use app\models\Disease;
 use app\models\PlaceOfDeath;
 use app\models\Component;
 use app\models\Document;
+use app\models\User;
 
 
 $members = Member::find()
@@ -25,12 +26,8 @@ $members = Member::find()
         Member::tableName() . '.member_no',
         Personal::tableName() . '.name'
     ])
-    ->innerJoin(
-        Personal::tableName(),
-        Personal::tableName() . '.personal_no = ' . Member::tableName() . '.personal_no'
-    )
     ->where([
-        Member::tableName() . '.status' => 'Accepted'
+        Member::tableName() . '.status' => 'Inforce'
     ])
     ->andWhere([
         Member::tableName() . '.created_by' => Yii::$app->user->identity->id
