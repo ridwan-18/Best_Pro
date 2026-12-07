@@ -1,530 +1,292 @@
 
 <?php
 
-use app\assets\AppAsset;
-use yii\helpers\Html;
+use yii\bootstrap4\ActiveForm;
+use yii\bootstrap4\Html;
 use yii\helpers\Url;
+use app\widgets\Alert;
 
-AppAsset::register($this);
-
+$this->title = 'Login - ' . Yii::$app->name;
 ?>
 
-<?php $this->beginPage() ?>
-
-<!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>">
-
-<head>
-
-    <meta charset="<?= Yii::$app->charset ?>">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-
-    <?php $this->registerCsrfMetaTags() ?>
-
-    <title><?= Html::encode($this->title) ?></title>
-
-    <link rel="shortcut icon" href="<?= Url::base() . '/theme/assets/images/favicon.png'; ?>">
-
-    <!-- CHRISTMAS BACKGROUND CSS -->
-
-    <style>
-
-/* ==========================================
-   GLOBAL BACKGROUND
-========================================== */
-
-html,
-body {
-    min-height: 100%;
-    margin: 0;
-}
-
-body.account-pages {
-    background: #061526 !important;
-    overflow-x: hidden;
-}
-
-/* ==========================================
-   CHRISTMAS ANIMATED BACKGROUND
-========================================== */
-
-.accountbg.christmas-background {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    overflow: hidden;
-
-    background:
-        radial-gradient(
-            ellipse at 50% 35%,
-            rgba(37, 91, 87, .65),
-            transparent 60%
-        ),
-        linear-gradient(
-            135deg,
-            #061526 0%,
-            #102d38 50%,
-            #071525 100%
-        );
-}
-
-/* ==========================================
-   GOLDEN GLOW
-========================================== */
-
-.background-glow {
-    position: absolute;
-
-    width: 600px;
-    height: 600px;
-
-    top: -250px;
-    left: calc(50% - 300px);
-
-    background: radial-gradient(
-        circle,
-        rgba(255, 215, 0, .18),
-        transparent 70%
-    );
-
-    animation: backgroundGlow 5s ease-in-out infinite alternate;
-}
-
-/* ==========================================
-   FALLING SNOW
-========================================== */
-
-.background-snow {
-    position: absolute;
-    inset: -100% 0 0;
-
-    pointer-events: none;
-
-    background-image:
-        radial-gradient(
-            3px 3px at 30px 40px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            2px 2px at 120px 100px,
-            #ffd700 98%,
-            transparent
-        ),
-        radial-gradient(
-            3px 3px at 200px 160px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            2px 2px at 280px 70px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            3px 3px at 350px 190px,
-            #ffd700 98%,
-            transparent
-        );
-
-    background-size: 400px 250px;
-
-    animation: backgroundSnow 12s linear infinite;
-}
-
-.snow-layer-2 {
-    opacity: .5;
-    transform: scale(1.5);
-    animation-duration: 18s;
-}
-
-.snow-layer-3 {
-    opacity: .3;
-    transform: scale(2);
-    animation-duration: 25s;
-}
-
-/* ==========================================
-   CHRISTMAS LIGHTS
-========================================== */
-
-.background-lights {
-    position: absolute;
-
-    top: 0;
-    left: 0;
-
-    width: 100%;
-
+<style>
+/* LOGIN BACKGROUND */
+.site-login {
+    min-height: 100vh;
     display: flex;
-    justify-content: space-around;
-
-    padding: 0 20px;
-
-    z-index: 2;
-    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+    background: linear-gradient(135deg, #071b33, #123d38, #071b33);
 }
 
-.background-lights span {
-    width: 10px;
-    height: 15px;
-
-    border-radius: 50%;
-
-    background: #ffd700;
-
-    box-shadow:
-        0 0 10px #ffd700,
-        0 0 25px #ffd700;
-
-    animation: backgroundLight 1.2s infinite alternate;
+/* LOGIN CARD */
+.site-login .card {
+    width: 100%;
+    max-width: 450px;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
 }
 
-.background-lights span:nth-child(even) {
+.site-login .card-block {
+    padding: 0;
+}
 
+.site-login .card-box {
     background: #fff;
-
-    box-shadow:
-        0 0 10px #fff,
-        0 0 25px #fff;
-
-    animation-delay: .6s;
 }
 
-.background-lights span:nth-child(3n) {
-
-    background: #00ff88;
-
-    box-shadow:
-        0 0 10px #00ff88,
-        0 0 25px #00ff88;
-
-    animation-delay: .9s;
+/* CHRISTMAS BANNER */
+.christmas-animation {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #071b33, #123d38, #071b33);
+    padding: 30px 15px;
+    text-align: center;
+    color: #fff;
+    min-height: 210px;
 }
 
-/* ==========================================
-   FIREWORKS
-========================================== */
-
-.background-firework {
-    position: absolute;
-
-    width: 5px;
-    height: 5px;
-
-    border-radius: 50%;
-
-    background: #ffd700;
-
-    box-shadow:
-        0 -45px #ffd700,
-        0 45px #ffd700,
-        45px 0 #ffd700,
-        -45px 0 #ffd700,
-        32px 32px #fff,
-        -32px -32px #fff,
-        32px -32px #ffd700,
-        -32px 32px #ffd700;
-
-    animation: backgroundFirework 3s ease-out infinite;
-}
-
-.firework-left {
-    top: 25%;
-    left: 15%;
-}
-
-.firework-right {
-    top: 35%;
-    right: 15%;
-    animation-delay: 1s;
-}
-
-.firework-center {
-    top: 65%;
-    left: 75%;
-    animation-delay: 2s;
-}
-
-/* ==========================================
-   DECORATIVE STARS
-========================================== */
-
-.background-stars {
-    position: absolute;
-    inset: 0;
-
-    color: #ffd700;
-    font-size: 25px;
-
-    pointer-events: none;
-}
-
-.background-stars span {
-    position: absolute;
-
-    animation: starTwinkle 3s infinite alternate;
-}
-
-.background-stars span:nth-child(1) {
-    top: 20%;
-    left: 25%;
-}
-
-.background-stars span:nth-child(2) {
-    top: 35%;
-    right: 25%;
-    animation-delay: 1s;
-}
-
-.background-stars span:nth-child(3) {
-    top: 75%;
-    left: 15%;
-    animation-delay: 1.5s;
-}
-
-.background-stars span:nth-child(4) {
-    top: 80%;
-    right: 20%;
-    animation-delay: 2s;
-}
-
-/* ==========================================
-   LOGIN CONTENT
-========================================== */
-
-.wrapper-page.account-page-full {
+/* CHRISTMAS MESSAGE */
+.christmas-message {
     position: relative;
     z-index: 5;
+    animation: christmasFade 2s ease-in-out infinite alternate;
 }
 
-/* ==========================================
-   COPYRIGHT
-========================================== */
-
-.account-copyright {
-    color: #fff !important;
-
-    text-shadow:
-        0 1px 5px rgba(0, 0, 0, .5);
+.christmas-icon {
+    font-size: 45px;
+    animation: treeBounce 2s ease-in-out infinite;
 }
 
-/* ==========================================
-   ANIMATION KEYFRAMES
-========================================== */
+.christmas-message h2 {
+    color: #ffd700;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 8px 0;
+    text-shadow: 0 0 12px rgba(255,215,0,.6);
+}
 
-@keyframes backgroundSnow {
+.christmas-message h3 {
+    color: #fff;
+    font-size: 19px;
+    margin: 8px 0;
+}
 
+.christmas-message p {
+    color: #d8e8e8;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+}
+
+/* SNOW */
+.snow {
+    position: absolute;
+    inset: -100px 0 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 100px 80px, #fff 98%, transparent),
+        radial-gradient(3px 3px at 180px 150px, #fff 98%, transparent),
+        radial-gradient(2px 2px at 250px 50px, #fff 98%, transparent);
+    background-size: 300px 200px;
+    animation: snowfall 8s linear infinite;
+}
+
+.snow-2 {
+    animation-duration: 12s;
+    opacity: .6;
+    transform: scale(1.4);
+}
+
+.snow-3 {
+    animation-duration: 16s;
+    opacity: .3;
+    transform: scale(1.8);
+}
+
+/* CHRISTMAS LIGHTS */
+.christmas-lights {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    z-index: 4;
+}
+
+.christmas-lights span {
+    width: 10px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ff3333;
+    box-shadow: 0 0 12px #ff3333;
+    animation: lightBlink 1s infinite alternate;
+}
+
+.christmas-lights span:nth-child(2n) {
+    background: #00ff88;
+    box-shadow: 0 0 12px #00ff88;
+    animation-delay: .5s;
+}
+
+.christmas-lights span:nth-child(3n) {
+    background: #ffd700;
+    box-shadow: 0 0 12px #ffd700;
+    animation-delay: .8s;
+}
+
+/* ANIMATIONS */
+@keyframes snowfall {
     from {
         background-position: 0 0;
     }
-
     to {
-        background-position: 0 1000px;
+        background-position: 0 500px;
     }
-
 }
 
-@keyframes backgroundLight {
-
-    from {
-        opacity: .3;
-        transform: scale(.8);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1.3);
-    }
-
-}
-
-@keyframes backgroundGlow {
-
+@keyframes lightBlink {
     from {
         opacity: .4;
-        transform: scale(.9);
+        transform: scale(.8);
     }
-
     to {
         opacity: 1;
         transform: scale(1.2);
     }
-
 }
 
-@keyframes backgroundFirework {
-
-    0% {
-        opacity: 0;
-        transform: scale(.2);
+@keyframes treeBounce {
+    0%, 100% {
+        transform: translateY(0);
     }
-
     50% {
-        opacity: 1;
-        transform: scale(1);
+        transform: translateY(-8px);
     }
-
-    100% {
-        opacity: 0;
-        transform: scale(.2);
-    }
-
 }
 
-@keyframes starTwinkle {
-
-    from {
-        opacity: .2;
-        transform: scale(.7) rotate(0deg);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1.3) rotate(45deg);
-    }
-
+@keyframes christmasFade {
+    from { opacity: .85; }
+    to { opacity: 1; }
 }
 
-/* ==========================================
-   RESPONSIVE MOBILE
-========================================== */
-
+/* MOBILE */
 @media (max-width: 576px) {
-
-    .background-glow {
-        width: 350px;
-        height: 350px;
-
-        left: calc(50% - 175px);
+    .site-login {
+        padding: 15px;
     }
 
-    .background-firework {
-        transform: scale(.6);
+    .christmas-animation {
+        min-height: 190px;
+        padding: 25px 10px;
     }
 
+    .christmas-message h2 {
+        font-size: 24px;
+    }
+
+    .christmas-message h3 {
+        font-size: 17px;
+    }
+
+    .site-login .card-box {
+        padding: 25px !important;
+    }
 }
+</style>
 
-/* ==========================================
-   ACCESSIBILITY
-========================================== */
+<div class="site-login">
 
-@media (prefers-reduced-motion: reduce) {
+    <div class="card">
 
-    .christmas-background *,
-    .christmas-background::before {
-        animation: none !important;
-    }
+        <!-- CHRISTMAS ANIMATION -->
+        <div class="christmas-animation">
 
-}
+            <div class="snow snow-1"></div>
+            <div class="snow snow-2"></div>
+            <div class="snow snow-3"></div>
 
-    </style>
+            <div class="christmas-lights">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
 
-    <?php $this->head() ?>
+            <div class="christmas-message">
+                <div class="christmas-icon">🎄</div>
 
-</head>
+                <h2>Merry Christmas</h2>
 
+                <h3>&amp; Happy New Year 2027</h3>
 
-<body class="account-pages">
-
-    <?php $this->beginBody() ?>
-
-
-    <!-- ======================================
-         CHRISTMAS ANIMATED BACKGROUND
-    ======================================= -->
-
-    <div class="accountbg christmas-background">
-
-        <!-- GOLDEN GLOW -->
-
-        <div class="background-glow"></div>
-
-
-        <!-- FALLING SNOW -->
-
-        <div class="background-snow snow-layer-1"></div>
-
-        <div class="background-snow snow-layer-2"></div>
-
-        <div class="background-snow snow-layer-3"></div>
-
-
-        <!-- CHRISTMAS LIGHTS -->
-
-        <div class="background-lights">
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
+                <p>Wishing You Joy, Peace &amp; Prosperity</p>
+            </div>
 
         </div>
 
+        <div class="card-block">
 
-        <!-- FIREWORKS -->
+            <div class="account-box">
 
-        <div class="background-firework firework-left"></div>
+                <div class="card-box p-5">
 
-        <div class="background-firework firework-right"></div>
+                    <!-- LOGO -->
+                    <h2 class="text-uppercase text-center pb-5">
+                        <a href="#" class="text-success">
+                            <span>
+                                <img src="<?= Url::base() . '/theme/assets/images/logo.png'; ?>"
+                                     alt="Logo"
+                                     height="64">
+                            </span>
+                        </a>
+                    </h2>
 
-        <div class="background-firework firework-center"></div>
+                    <?= Alert::widget() ?>
 
+                    <!-- LOGIN FORM -->
+                    <?php $form = ActiveForm::begin([
+                        'id' => 'login-form'
+                    ]); ?>
 
-        <!-- STARS -->
+                    <?= $form->field($model, 'username')->textInput([
+                        'autofocus' => true,
+                        'placeholder' => 'Enter your username'
+                    ]) ?>
 
-        <div class="background-stars">
+                    <?= $form->field($model, 'password')->passwordInput([
+                        'placeholder' => 'Enter your password'
+                    ]) ?>
 
-            ✦
+                    <div class="form-group row text-center m-t-10">
 
-            <span>✧</span>
+                        <div class="col-12">
 
-            <span>✦</span>
+                            <?= Html::submitButton('Login', [
+                                'class' => 'btn btn-block btn-primary waves-effect waves-light',
+                                'name' => 'login-button',
+                            ]) ?>
 
-            <span>✧</span>
+                        </div>
 
-            <span>✦</span>
+                    </div>
+
+                    <?php ActiveForm::end(); ?>
+
+                </div>
+
+            </div>
 
         </div>
 
     </div>
 
-
-    <!-- ======================================
-         LOGIN CONTENT
-    ======================================= -->
-
-    <div class="wrapper-page account-page-full">
-
-        <?= $content ?>
-
-
-        <!-- COPYRIGHT -->
-
-        <div class="m-t-40 text-center">
-
-            <p class="account-copyright">
-                2022 © Reliance Life.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <?php $this->endBody() ?>
-
-</body>
-
-</html>
-
-<?php $this->endPage() ?>
+</div>
