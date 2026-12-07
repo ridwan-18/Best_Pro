@@ -24,7 +24,7 @@ $members = Member::find()
     ->asArray()
     ->select([
         Member::tableName() . '.member_no',
-        Member::tableName() . '.nama'
+        Member::tableName() . '.member_name'
     ])
     ->where([
         Member::tableName() . '.status' => 'Inforce'
