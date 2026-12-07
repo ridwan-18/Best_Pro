@@ -26,8 +26,6 @@ AppAsset::register($this);
 
     <link rel="shortcut icon" href="<?= Url::base() . '/theme/assets/images/favicon.png'; ?>">
 
-    <!-- CHRISTMAS BACKGROUND CSS -->
-
     <style>
 
 /* ==========================================
@@ -46,7 +44,7 @@ body.account-pages {
 }
 
 /* ==========================================
-   CHRISTMAS ANIMATED BACKGROUND
+   CHRISTMAS BACKGROUND
 ========================================== */
 
 .accountbg.christmas-background {
@@ -77,10 +75,8 @@ body.account-pages {
 
 .background-glow {
     position: absolute;
-
     width: 600px;
     height: 600px;
-
     top: -250px;
     left: calc(50% - 300px);
 
@@ -99,52 +95,42 @@ body.account-pages {
 
 .background-snow {
     position: absolute;
-    inset: -100% 0 0;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 200%;
 
     pointer-events: none;
+    z-index: 1;
 
     background-image:
-        radial-gradient(
-            3px 3px at 30px 40px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            2px 2px at 120px 100px,
-            #ffd700 98%,
-            transparent
-        ),
-        radial-gradient(
-            3px 3px at 200px 160px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            2px 2px at 280px 70px,
-            #fff 98%,
-            transparent
-        ),
-        radial-gradient(
-            3px 3px at 350px 190px,
-            #ffd700 98%,
-            transparent
-        );
+        radial-gradient(3px 3px at 10% 10%, #fff 99%, transparent),
+        radial-gradient(4px 4px at 20% 40%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 30% 70%, #fff 99%, transparent),
+        radial-gradient(3px 3px at 40% 20%, #fff 99%, transparent),
+        radial-gradient(4px 4px at 50% 60%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 60% 30%, #ffd700 99%, transparent),
+        radial-gradient(3px 3px at 70% 80%, #fff 99%, transparent),
+        radial-gradient(4px 4px at 80% 15%, #fff 99%, transparent),
+        radial-gradient(2px 2px at 90% 50%, #ffd700 99%, transparent);
 
-    background-size: 400px 250px;
+    background-size: 350px 350px;
 
-    animation: backgroundSnow 12s linear infinite;
+    animation: snowFall 10s linear infinite;
 }
 
 .snow-layer-2 {
-    opacity: .5;
-    transform: scale(1.5);
-    animation-duration: 18s;
+    opacity: .7;
+    background-size: 250px 250px;
+    animation-duration: 7s;
+    animation-delay: -3s;
 }
 
 .snow-layer-3 {
-    opacity: .3;
-    transform: scale(2);
-    animation-duration: 25s;
+    opacity: .4;
+    background-size: 180px 180px;
+    animation-duration: 14s;
+    animation-delay: -6s;
 }
 
 /* ==========================================
@@ -153,10 +139,8 @@ body.account-pages {
 
 .background-lights {
     position: absolute;
-
     top: 0;
     left: 0;
-
     width: 100%;
 
     display: flex;
@@ -164,7 +148,7 @@ body.account-pages {
 
     padding: 0 20px;
 
-    z-index: 2;
+    z-index: 3;
     box-sizing: border-box;
 }
 
@@ -184,7 +168,6 @@ body.account-pages {
 }
 
 .background-lights span:nth-child(even) {
-
     background: #fff;
 
     box-shadow:
@@ -195,7 +178,6 @@ body.account-pages {
 }
 
 .background-lights span:nth-child(3n) {
-
     background: #00ff88;
 
     box-shadow:
@@ -206,30 +188,37 @@ body.account-pages {
 }
 
 /* ==========================================
-   FIREWORKS
+   GOLDEN FIREWORKS
 ========================================== */
 
 .background-firework {
     position: absolute;
 
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 
     border-radius: 50%;
 
-    background: #ffd700;
+    background: #fff5bd;
+
+    z-index: 3;
+    pointer-events: none;
 
     box-shadow:
-        0 -45px #ffd700,
-        0 45px #ffd700,
-        45px 0 #ffd700,
-        -45px 0 #ffd700,
-        32px 32px #fff,
-        -32px -32px #fff,
-        32px -32px #ffd700,
-        -32px 32px #ffd700;
+        0 -55px 2px #ffd700,
+        0 55px 2px #ffd700,
+        55px 0 2px #ffd700,
+        -55px 0 2px #ffd700,
+        39px 39px 2px #fff,
+        -39px -39px 2px #fff,
+        39px -39px 2px #ffd700,
+        -39px 39px 2px #ffd700,
+        0 -35px 5px #fff,
+        0 35px 5px #fff,
+        35px 0 5px #fff,
+        -35px 0 5px #fff;
 
-    animation: backgroundFirework 3s ease-out infinite;
+    animation: fireworkExplosion 2.5s ease-out infinite;
 }
 
 .firework-left {
@@ -240,13 +229,13 @@ body.account-pages {
 .firework-right {
     top: 35%;
     right: 15%;
-    animation-delay: 1s;
+    animation-delay: .8s;
 }
 
 .firework-center {
     top: 65%;
     left: 75%;
-    animation-delay: 2s;
+    animation-delay: 1.6s;
 }
 
 /* ==========================================
@@ -261,11 +250,11 @@ body.account-pages {
     font-size: 25px;
 
     pointer-events: none;
+    z-index: 2;
 }
 
 .background-stars span {
     position: absolute;
-
     animation: starTwinkle 3s infinite alternate;
 }
 
@@ -301,9 +290,7 @@ body.account-pages {
     z-index: 5;
 }
 
-/* ==========================================
-   COPYRIGHT
-========================================== */
+/* COPYRIGHT */
 
 .account-copyright {
     color: #fff !important;
@@ -313,17 +300,17 @@ body.account-pages {
 }
 
 /* ==========================================
-   ANIMATION KEYFRAMES
+   ANIMATIONS
 ========================================== */
 
-@keyframes backgroundSnow {
+@keyframes snowFall {
 
     from {
-        background-position: 0 0;
+        transform: translateY(0);
     }
 
     to {
-        background-position: 0 1000px;
+        transform: translateY(50%);
     }
 
 }
@@ -356,21 +343,25 @@ body.account-pages {
 
 }
 
-@keyframes backgroundFirework {
+@keyframes fireworkExplosion {
 
     0% {
         opacity: 0;
-        transform: scale(.2);
+        transform: scale(.05) rotate(0deg);
     }
 
-    50% {
+    20% {
         opacity: 1;
-        transform: scale(1);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1) rotate(45deg);
     }
 
     100% {
         opacity: 0;
-        transform: scale(.2);
+        transform: scale(.15) rotate(90deg);
     }
 
 }
@@ -398,7 +389,6 @@ body.account-pages {
     .background-glow {
         width: 350px;
         height: 350px;
-
         left: calc(50% - 175px);
     }
 
@@ -406,10 +396,18 @@ body.account-pages {
         transform: scale(.6);
     }
 
+    .firework-left {
+        left: 8%;
+    }
+
+    .firework-right {
+        right: 8%;
+    }
+
 }
 
 /* ==========================================
-   ACCESSIBILITY
+   REDUCE MOTION
 ========================================== */
 
 @media (prefers-reduced-motion: reduce) {
