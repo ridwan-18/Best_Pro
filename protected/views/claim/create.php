@@ -322,15 +322,16 @@ $placeOfDeaths = ArrayHelper::map(PlaceOfDeath::getAll(), 'name', 'name');
                 <div class="row">
 
                     <div class="col-md-6 mb-3">
-                        <label class="claim-label">Incident Date <span class="text-danger">*</span></label>
+					<label class="claim-label">
+						Incident Date <span class="text-danger">*</span>
+					</label>
 
-                        <?= Html::textInput('incident_date', null, [
-                            'class' => 'form-control',
-                            'placeholder' => 'Select Incident Date',
-                            'required' => true,
-                            'autocomplete' => 'off'
-                        ]) ?>
-                    </div>
+					<?= Html::input('date', 'incident_date', null, [
+						'class' => 'form-control',
+						'required' => true,
+						'max' => date('Y-m-d')
+					]) ?>
+				</div>
 
                     <div class="col-md-6 mb-3">
                         <label class="claim-label">Claim Reason <span class="text-danger">*</span></label>
