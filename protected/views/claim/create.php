@@ -40,7 +40,7 @@ $options = [];
 foreach ($members as $member) {
     $items = [];
     $items['value'] = $member['member_no'];
-    $items['label'] = $member['member_no'] . ' - ' . $member['name'];
+    $items['label'] = $member['member_no'] . ' - ' . $member['member_name'];
     $options[] = $items;
 }
 
