@@ -2996,8 +2996,8 @@ class MemberController extends Controller
 					'contract_date'     => $akad,
 					'id_loan'           => $trxId,
 					'no_ktp'            => $nik,
-					'pekerjaan'         => $pekerjaanNama,
-					'jenis_transaksi'   => 'NEW'
+					'pekerjaan'         => $pekerjaanNama
+				
 
 				])->execute();
 
