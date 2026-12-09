@@ -3009,6 +3009,7 @@ class MemberController extends Controller
 						'id_loan'              => $trxId,
 						'kode_dokumen'       => $doc['KODE_PERSYARATAN'],
 						'files'       => 'ted.pdf',
+						'approve'       => '-',
 
 					])->execute();
 
