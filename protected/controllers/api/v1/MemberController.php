@@ -2950,17 +2950,17 @@ class MemberController extends Controller
 					continue;
 				}
 								
-				Yii::$app->db->createCommand()->insert(Batch::tableName(), [
+				// Yii::$app->db->createCommand()->insert(Batch::tableName(), [
 
-									'policy_no'   => $policy_no,
-									'batch_no'          => $batchNo,
-									'total_member'    => $totalData,
-									'status'    => 'PENDING',
-									'created_at'        => date('Y-m-d H:i:s'),
-									'created_by'        => '1',
+									// 'policy_no'   => $policy_no,
+									// 'batch_no'          => $batchNo,
+									// 'total_member'    => $totalData,
+									// 'status'    => 'PENDING',
+									// 'created_at'        => date('Y-m-d H:i:s'),
+									// 'created_by'        => '1',
 									
 
-				])->execute();				
+				// ])->execute();				
 
 				Yii::$app->db->createCommand()->insert(Personal::tableName(), [
 
