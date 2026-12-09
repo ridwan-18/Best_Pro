@@ -3011,7 +3011,8 @@ class MemberController extends Controller
 						'files'       => 'ted.pdf',
 						'approve'       => ' ',
 						'created_at' =>  date('Y-m-d H:i:s'),
-						'created_by'  => 1
+						'created_by'  => 1,
+						'jenis_dokumen' => 'Pengajuan'
 
 					])->execute();
 
