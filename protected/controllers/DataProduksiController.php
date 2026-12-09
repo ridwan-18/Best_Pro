@@ -42,7 +42,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
      // dirname(__FILE__) . '/../extensions/phpspreadsheet/vendor/autoload.php'
 // );
 
-require_once __DIR__ . '/../extensions/vendor/autoload.php';
+// require_once __DIR__ . '/../extensions/vendor/autoload.php';
 /**
  * MemberController implements the CRUD actions for BatchByPeserta model.
  */
@@ -387,8 +387,12 @@ class DataProduksiController  extends Controller
 			'NOMOR PESERTA',
 			'START DATE',
 			'END DATE',
+			'TERM',
 			'PREMI',
+			'EXTRA PREMI',
+			'NETT PREMI',
 			'UANG PERTANGGUNGAN',
+			'UW LIMIT',
 			'STATUS PESERTA',
 			'STATUS DOKUMEN',
 			'TANGGAL PENGAJUAN',
@@ -449,15 +453,17 @@ class DataProduksiController  extends Controller
 			$sheet->setCellValue('F' . $row, isset($member['member_no']) ? $member['member_no'] : '');
 			$sheet->setCellValue('G' . $row, isset($member['start_date']) ? $member['start_date'] : '');
 			$sheet->setCellValue('H' . $row, isset($member['end_date']) ? $member['end_date'] : '');
-
-			$sheet->setCellValue('I' . $row, isset($member['gross_premium']) ? (float) $member['gross_premium'] : 0);
-			$sheet->setCellValue('J' . $row, isset($member['sum_insured']) ? (float) $member['sum_insured'] : 0);
-
-			$sheet->setCellValue('K' . $row, isset($member['status']) ? $member['status'] : '');
-			$sheet->setCellValue('L' . $row, isset($member['approve']) ? $member['approve'] : '');
-			$sheet->setCellValue('M' . $row, isset($member['created_at']) ? $member['created_at'] : '');
-			$sheet->setCellValue('N' . $row, isset($member['nama_kantor']) ? $member['nama_kantor'] : '');
-			$sheet->setCellValue('O' . $row, isset($member['policy_no']) ? $member['policy_no'] : '');
+			$sheet->setCellValue('I' . $row, isset($member['term']) ? $member['term'] : '');
+			$sheet->setCellValue('J' . $row, isset($member['gross_premium']) ? (float) $member['gross_premium'] : 0);
+			$sheet->setCellValue('K' . $row, isset($member['extra_premium']) ? (float) $member['extra_premium'] : 0);
+			$sheet->setCellValue('L' . $row, isset($member['nett_premium']) ? (float) $member['nett_premium'] : 0);
+			$sheet->setCellValue('M' . $row, isset($member['sum_insured']) ? (float) $member['sum_insured'] : 0);
+			$sheet->setCellValue('N' . $row, isset($member['medical_code']) ? $member['medical_code'] : '');
+			$sheet->setCellValue('O' . $row, isset($member['status']) ? $member['status'] : '');
+			$sheet->setCellValue('P' . $row, isset($member['approve']) ? $member['approve'] : '');
+			$sheet->setCellValue('Q' . $row, isset($member['created_at']) ? $member['created_at'] : '');
+			$sheet->setCellValue('R' . $row, isset($member['nama_kantor']) ? $member['nama_kantor'] : '');
+			$sheet->setCellValue('S' . $row, isset($member['policy_no']) ? $member['policy_no'] : '');
 
 			$row++;
 			$no++;

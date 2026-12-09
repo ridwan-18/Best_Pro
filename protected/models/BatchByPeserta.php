@@ -384,7 +384,7 @@ class BatchByPeserta extends \yii\db\ActiveRecord
 		) {
 			$query->andWhere([
 				'between',
-				$table . '.created_at',
+				$table . '.start_date',
 				$paramsGetAllProduksi['start_date'],
 				$paramsGetAllProduksi['end_date']
 			]);
