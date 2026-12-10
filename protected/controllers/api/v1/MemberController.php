@@ -3012,7 +3012,10 @@ class MemberController extends Controller
 						'approve'       => ' ',
 						'created_at' =>  date('Y-m-d H:i:s'),
 						'created_by'  => 1,
-						'jenis_dokumen' => 'Pengajuan'
+						'jenis_dokumen' => 'Pengajuan',
+						'ktp'  => $nik,
+						'tenor' => $jwKredit,
+						'plafond' => $nilaiPenjaminan
 
 					])->execute();
 
@@ -3120,6 +3123,10 @@ class MemberController extends Controller
 			$model->id_loan = $data['TRX_ID'];
 			$model->kode_dokumen = $item['KODE_PERSYARATAN'];
 			$model->files = $filename;
+			$model->approve = '';
+			$model->created_at = date('Y-m-d H:i:s');
+			$model->created_by = 1;
+		
 			$model->save(false);
 		}
 
