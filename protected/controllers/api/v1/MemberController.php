@@ -3126,7 +3126,7 @@ class MemberController extends Controller
 			$model->approve = '';
 			$model->created_at = date('Y-m-d H:i:s');
 			$model->created_by = 1;
-		
+			$model->jenis_dokumen = 'Pengajuan';
 			$model->save(false);
 		}
 
