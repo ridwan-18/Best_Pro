@@ -3177,7 +3177,7 @@ class MemberController extends Controller
 			'Extra_Premi' => $member->em_premium,
 			'Total_Premi' => $member->nett_premium,
 			'Status_Kepesertaan' => $member->status,
-			'E_Certifikat' => $member->e_certifikat,
+			'E_Certifikat' => '',
         ];
 	}
 }
