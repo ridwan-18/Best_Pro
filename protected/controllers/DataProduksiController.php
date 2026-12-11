@@ -1564,6 +1564,8 @@ class DataProduksiController  extends Controller
 			$member->save(false);
 			
 			$runningNo++;
+			
+			$sertifikat = $this->generateSertifikat($member);
 		}
 		
 
@@ -2489,10 +2491,10 @@ class DataProduksiController  extends Controller
 		}
 	}
 	
-	private function generateSertifikat($member, $policy, $nettPremium)
+	private function generateSertifikat($members)
 	{
 
-		$folder = sys_get_temp_dir();
+		$folder  = Yii::getAlias('@runtime/cbc');
 
 		if (!is_dir($folder)) {
 			throw new \RuntimeException(
@@ -2506,20 +2508,11 @@ class DataProduksiController  extends Controller
 			);
 		}
 
-		$norek   = $member->nomor_rekening;
-		$noAkad  = $member->nomor_akad;
-
-		$noAkad = str_replace('.', '', $noAkad);
-		
-		
-		$codeDoc = '005';
-		$benefit = 2;
+		$id_pengajuan   = $members->id_pengajuan;
+	
 
 		$fileName =
-			$norek . '_' .
-			$noAkad . '_' .
-			$codeDoc . '_' .
-			$benefit . '.pdf';
+			$id_pengajuan . '_' . '.pdf';
 
 		$pdfFileName = $fileName;
 
@@ -2528,16 +2521,7 @@ class DataProduksiController  extends Controller
 			DIRECTORY_SEPARATOR .
 			$pdfFileName;
 
-		$zipFileName =
-			$norek . '_' .
-			$noAkad . '_' .
-			$codeDoc . '_' .
-			$benefit . '.zip';
-
-		$zipPath =
-			$folder .
-			DIRECTORY_SEPARATOR .
-			$zipFileName;
+		
 
 		$pdf = new \FPDF('L', 'mm', 'A4');
 
@@ -2719,7 +2703,7 @@ class DataProduksiController  extends Controller
 		$pdf->Cell(
 			297,
 			5,
-			'No Polis: ' . $policy->policy_no,
+			'No Polis: ' . $members->policy_no,
 			0,
 			1,
 			'C'
@@ -2755,7 +2739,7 @@ class DataProduksiController  extends Controller
 		$pdf->Cell(
 			100,
 			5,
-			strtoupper($member->nama),
+			strtoupper($members->nama),
 			0
 		);
 
@@ -2780,9 +2764,9 @@ class DataProduksiController  extends Controller
 		);
 
 		$nomorSertifikat =
-			!empty($member->member_no)
-				? $member->member_no
-				: $member->id;
+			!empty($members->member_no)
+				? $members->member_no
+				: $members->id;
 
 		$pdf->Cell(
 			100,
@@ -2813,12 +2797,12 @@ class DataProduksiController  extends Controller
 
 		$tanggalLahir = '-';
 
-		if (!empty($member->tgl_lahir)) {
+		if (!empty($members->tgl_lahir)) {
 
 			$tanggalLahir =
 				date(
 					'd-M-y',
-					strtotime($member->tgl_lahir)
+					strtotime($members->tgl_lahir)
 				);
 		}
 
@@ -2849,21 +2833,6 @@ class DataProduksiController  extends Controller
 		$pemegangPolis =
 			'PT. BANK RIAU KEPRI SYARIAH (PERSERODA)';
 
-		if (!empty($member->pemegang_polis)) {
-
-			$pemegangPolis =
-				$member->pemegang_polis;
-
-		} elseif (!empty($policy->policy_holder)) {
-
-			$pemegangPolis =
-				$policy->policy_holder;
-
-		} elseif (!empty($policy->nama_pemegang_polis)) {
-
-			$pemegangPolis =
-				$policy->nama_pemegang_polis;
-		}
 
 
 		$y += 7;
@@ -2997,8 +2966,8 @@ class DataProduksiController  extends Controller
 		);
 
 		$term =
-			!empty($member->term)
-				? $member->term . ' Bulan'
+			!empty($members->term)
+				? $members->term . ' Bulan'
 				: '-';
 
 		$pdf->Cell(
@@ -3034,21 +3003,21 @@ class DataProduksiController  extends Controller
 		$periode = '-';
 
 		if (
-			!empty($member->start_date) &&
-			!empty($member->end_date)
+			!empty($members->start_date) &&
+			!empty($members->end_date)
 		) {
 
 			$periode =
 				date(
 					'd-M-y',
-					strtotime($member->start_date)
+					strtotime($members->start_date)
 				)
 				.
 				' s/d '
 				.
 				date(
 					'd-M-y',
-					strtotime($member->end_date)
+					strtotime($members->end_date)
 				);
 		}
 
@@ -3083,9 +3052,9 @@ class DataProduksiController  extends Controller
 		);
 
 		$sumInsured =
-			!empty($member->sum_insured)
+			!empty($members->sum_insured)
 				? number_format(
-					$member->sum_insured,
+					$members->sum_insured,
 					0,
 					',',
 					'.'
@@ -3123,9 +3092,9 @@ class DataProduksiController  extends Controller
 		);
 
 		$grossPremium =
-			!empty($member->gross_premium)
+			!empty($members->gross_premium)
 				? number_format(
-					$member->gross_premium,
+					$members->gross_premium,
 					0,
 					',',
 					'.'
@@ -3164,9 +3133,9 @@ class DataProduksiController  extends Controller
 		);
 		
 		$extra_premium =
-			!empty($member->extra_premium)
+			!empty($members->extra_premium)
 				? number_format(
-					$member->extra_premium,
+					$members->extra_premium,
 					0,
 					',',
 					'.'
@@ -3196,9 +3165,9 @@ class DataProduksiController  extends Controller
 		);
 
 		$totalPremium =
-			!empty($member->total_premium)
-				? $member->total_premium
-				: $nettPremium;
+			!empty($members->total_premium)
+				? $members->total_premium
+				: $totalPremium;
 
 		$totalPremium =
 			number_format(
@@ -3277,12 +3246,12 @@ class DataProduksiController  extends Controller
 		$tanggalBuka =
 			date('d-M-y');
 
-		if (!empty($member->tgl_buka)) {
+		if (!empty($totalPremium->start_date)) {
 
 			$tanggalBuka =
 				date(
 					'd-M-y',
-					strtotime($member->tgl_buka)
+					strtotime($totalPremium->start_date)
 				);
 		}
 
@@ -3545,46 +3514,9 @@ class DataProduksiController  extends Controller
 		}
 
 
-		$zip = new \ZipArchive();
-
-		if (
-			$zip->open(
-				$zipPath,
-				\ZipArchive::CREATE |
-				\ZipArchive::OVERWRITE
-			) !== true
-		) {
-
-			throw new \Exception(
-				'Gagal membuat file ZIP: ' . $zipPath
-			);
-		}
 
 
-		if (
-			!$zip->addFile(
-				$pdfPath,
-				$pdfFileName
-			)
-		) {
-
-			$zip->close();
-
-			throw new \Exception(
-				'Gagal memasukkan PDF ke dalam ZIP'
-			);
-		}
-
-
-		$zip->close();
-
-
-		if (!file_exists($zipPath)) {
-
-			throw new \Exception(
-				'File ZIP tidak berhasil dibuat: ' . $zipPath
-			);
-		}
+	
 
 		$autoload =
 			Yii::getAlias(
@@ -3621,143 +3553,20 @@ class DataProduksiController  extends Controller
 		// $sftpIncomingPath ='/incoming';
 		//dev
 		
-		//prod
-		$sftpHost ='10.119.1.22';
-		$sftpPort =22;
-		$sftpUsername ='reliance';
-		$sftpPassword ='Rel!@nc3FTpBRK$';
-		$sftpIncomingPath ='/RLC/incoming';
-		//
-
-
-		$sftp =
-			new \phpseclib3\Net\SFTP(
-				$sftpHost,
-				$sftpPort,
-				10
-			);
-
-
-		if (
-			!$sftp->login(
-				$sftpUsername,
-				$sftpPassword
-			)
-		) {
-
-			throw new \Exception(
-				'Gagal authentication SFTP Reliance'
-			);
-		}
-
-
-		if (
-			!$sftp->is_dir(
-				$sftpIncomingPath
-			)
-		) {
-
-			$sftp->disconnect();
-
-			throw new \Exception(
-				'Folder SFTP tidak ditemukan: ' .
-				$sftpIncomingPath
-			);
-		}
-
-
-		$sftpFilePath =
-			$sftpIncomingPath .
-			'/' .
-			$zipFileName;
-
-
-
-		$uploadResult =
-			$sftp->put(
-				$sftpFilePath,
-				$zipPath,
-				\phpseclib3\Net\SFTP::SOURCE_LOCAL_FILE
-			);
-
-
-		if (!$uploadResult) {
-
-			$sftp->disconnect();
-
-			throw new \Exception(
-				'Gagal upload ZIP ke SFTP: ' .
-				$sftpFilePath
-			);
-		}
-
-
-
-		if (
-			!$sftp->file_exists(
-				$sftpFilePath
-			)
-		) {
-
-			$sftp->disconnect();
-
-			throw new \Exception(
-				'File berhasil di-upload tetapi tidak ditemukan di SFTP: ' .
-				$sftpFilePath
-			);
-		}
-
-
-		$remoteFileSize =
-			$sftp->filesize(
-				$sftpFilePath
-			);
-
-
-
-		$sftp->disconnect();
-
-		if (file_exists($pdfPath)) {
-
-			unlink($pdfPath);
-		}
-
-		if (file_exists($zipPath)) {
-
-			unlink($zipPath);
-		}
+	
+	
 
 
 		return [
 
-			'file_name' =>
-				$zipFileName,
+			
 
 			'sftp' => [
 
 				'success' =>
 					true,
 
-				'host' =>
-					$sftpHost,
-
-				'port' =>
-					$sftpPort,
-
-				'username' =>
-					$sftpUsername,
-
-				'folder' =>
-					$sftpIncomingPath,
-
-				'file_path' =>
-					$sftpFilePath,
-
-				'file_name' =>
-					$zipFileName,
-
-				'size' =>
-					$remoteFileSize
+				
 			]
 		];
 	}
