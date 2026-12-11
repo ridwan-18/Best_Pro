@@ -1528,9 +1528,7 @@ class DataProduksiController  extends Controller
 			return $this->goHome();
 		}
 		
-		 echo "ACTION APPROVE DIPANGGIL";
-    echo "<br>ID: " . $id;
-    exit;
+
 
 		$batch = Member::findOne(['id' => $id]);
 		if ($batch == null) {
