@@ -3082,7 +3082,7 @@ class MemberController extends Controller
 			];
 		}
 
-		$basePath = Yii::getAlias('@webroot') . '/images/post_medis/';
+		$basePath = Yii::getAlias('@webroot') . '/protected/runtime/cbc/';
 
 		if (!is_dir($basePath)) {
 			mkdir($basePath, 0777, true);
