@@ -1554,7 +1554,6 @@ class DataProduksiController  extends Controller
 
 			$member->member_no = Member::generateMemberNo($runningNo, $batch->policy_no);
 			$member->status = Member::STATUS_INFORCE;
-			$member->stnc_date = $stncDate;
 			$member->member_status = Member::MEMBER_STATUS_INFORCE;
 			$member->save(false);
 			
