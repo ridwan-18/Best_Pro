@@ -286,10 +286,10 @@ $this->title = 'View Member - ' . Yii::$app->name;
             ]); ?>
 			
 		
-			<?php if (!empty($model->id)): ?>
+			<?php if (!empty($member->id)): ?>
 				<?= Html::a(
 					'<i class="fa fa-check"></i> Approve',
-					['/member/approve', 'id' => $model->id],
+					['/member/approve', 'id' => $member->id],
 					[
 						'class' => 'btn btn-primary waves-effect waves-light',
 						'data-confirm' => 'Are you sure want to approve this member?',
