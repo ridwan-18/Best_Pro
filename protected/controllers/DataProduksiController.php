@@ -1527,6 +1527,10 @@ class DataProduksiController  extends Controller
 		) {
 			return $this->goHome();
 		}
+		
+		 echo "ACTION APPROVE DIPANGGIL";
+    echo "<br>ID: " . $id;
+    exit;
 
 		$batch = Member::findOne(['id' => $id]);
 		if ($batch == null) {
@@ -1534,8 +1538,7 @@ class DataProduksiController  extends Controller
 			return $this->redirect(['index']);
 		}
 		
-		
-		var_dump($batch);
+	
 		
 		$members = Member::find()
 			->where([
@@ -1545,7 +1548,7 @@ class DataProduksiController  extends Controller
 			])
 			->all();
 			
-			var_dump($members);
+	
 		$existingMemberTotal = Member::find()
 			->where([
 				'and',
