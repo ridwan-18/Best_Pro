@@ -289,7 +289,7 @@ $this->title = 'View Member - ' . Yii::$app->name;
 			
 				<?= Html::a(
 					'<i class="fa fa-check"></i> Approve',
-					['/member/approve', 'id' => $members->id],
+					['/member/approve', 'id' => $member['id']],
 					[
 						'class' => 'btn btn-primary waves-effect waves-light',
 						'data-confirm' => 'Are you sure want to approve this member?',
