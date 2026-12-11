@@ -2995,8 +2995,13 @@ class MemberController extends Controller
 					'created_by'        => '1',
 					'contract_date'     => $akad,
 					'id_loan'           => $trxId,
+					'id_pengajuan'      => $trxId,
 					'no_ktp'            => $nik,
-					'pekerjaan'         => $pekerjaanNama
+					'pekerjaan'         => $pekerjaanNama,
+					'kode_cabang'       => '20261231',
+					'tgl_lahir'         => $tglLahir,
+					'nama'              => $nama,
+					'produk'            => 'Reliance Syariah'
 				
 
 				])->execute();
