@@ -293,7 +293,7 @@ $this->title = 'View Member - ' . Yii::$app->name;
                 '<i class="fa fa-check"></i> Approve',
                 [
                     'member/approve',
-                    'id' => $batch->id,
+                    'id' => $member->id,
                 ],
                 [
                     'class' => 'btn btn-primary waves-effect waves-light',
