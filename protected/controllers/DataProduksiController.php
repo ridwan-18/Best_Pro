@@ -1534,6 +1534,9 @@ class DataProduksiController  extends Controller
 			return $this->redirect(['index']);
 		}
 		
+		
+		var_dump($batch);
+		
 		$members = Member::find()
 			->where([
 				'batch_no' => $batch->batch_no,
@@ -1541,6 +1544,8 @@ class DataProduksiController  extends Controller
 				
 			])
 			->all();
+			
+			var_dump($members);
 		$existingMemberTotal = Member::find()
 			->where([
 				'and',
