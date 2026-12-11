@@ -45,7 +45,11 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 // require_once __DIR__ . '/../extensions/vendor/autoload.php';
 /**
  * MemberController implements the CRUD actions for BatchByPeserta model.
+ 
+ 
  */
+ 
+ require_once __DIR__ . '/fpdf.php';
 class DataProduksiController  extends Controller
 {
 	/**
