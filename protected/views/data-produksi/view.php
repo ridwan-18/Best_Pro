@@ -293,7 +293,7 @@ $this->title = 'View Member - ' . Yii::$app->name;
 					[
 						'class' => 'btn btn-primary waves-effect waves-light',
 						'data-confirm' => 'Are you sure want to approve this member?',
-						'data-method' => 'members',
+						'data-method' => 'post',
 					]
 				); ?>
 			

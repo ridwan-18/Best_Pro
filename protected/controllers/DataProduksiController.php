@@ -1562,7 +1562,9 @@ class DataProduksiController  extends Controller
 		
 
 		Yii::$app->session->setFlash('success', "Successfully Approved");
-		return $this->redirect(['view', 'id' => $id]);
+		// return $this->redirect(['view', 'id' => $id]);
+		
+		 return $this->redirect(['index']);
 	}
 
 	/**
