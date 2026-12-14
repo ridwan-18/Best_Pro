@@ -3192,7 +3192,7 @@ class MemberController extends Controller
 		$fileName = Yii::$app->request->get('file');
 
 		// Validasi nama file
-		if ($fileName !== '454333_.pdf') {
+		if ($fileName !== '454333.pdf') {
 			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
 		}
 

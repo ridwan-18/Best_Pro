@@ -2770,7 +2770,7 @@ class DataProduksiController  extends Controller
 		$nomorSertifikat =
 			!empty($members->member_no)
 				? $members->member_no
-				: $members->id;
+				: $members->member_no;
 
 		$pdf->Cell(
 			100,
@@ -3517,11 +3517,6 @@ class DataProduksiController  extends Controller
 			);
 		}
 
-
-
-
-	
-
 		$autoload =
 			Yii::getAlias(
 				'@webroot/protected/sftp-lib/vendor/autoload.php'
@@ -3548,17 +3543,6 @@ class DataProduksiController  extends Controller
 				'Class phpseclib3\\Net\\SFTP tidak tersedia'
 			);
 		}
-
-		//dev//
-		// $sftpHost ='202.152.22.234';
-		// $sftpPort =22;
-		// $sftpUsername ='reliance';
-		// $sftpPassword ='reliance@brks2026';
-		// $sftpIncomingPath ='/incoming';
-		//dev
-		
-	
-	
 
 
 		return [
