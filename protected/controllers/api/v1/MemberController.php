@@ -3192,16 +3192,8 @@ class MemberController extends Controller
 		$fileName = Yii::$app->request->get('file');
 
 		// Validasi nama file
-		if ($fileName !== '454333.pdf') {
-			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
-		}
+	
 
-		// Validasi API Key
-		$apiKey = Yii::$app->request->headers->get('x-api-key');
-
-		if ($apiKey !== getenv('CBC_DOWNLOAD_API_KEY')) {
-			throw new \yii\web\UnauthorizedHttpException('Invalid API Key.');
-		}
 
 		$filePath = Yii::getAlias(
 			'@app/protected/runtime/cbc/' . $fileName
