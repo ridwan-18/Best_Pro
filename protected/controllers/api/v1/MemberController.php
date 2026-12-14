@@ -3192,14 +3192,16 @@ class MemberController extends Controller
 		$fileName = Yii::$app->request->get('file');
 
 		// Validasi nama file
-	
+		if ($fileName !== '454333.pdf') {
+			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
+		}
+
+		// Validasi API Key
 
 
-	$filePath = Yii::getAlias(
-    '@app/runtime/cbc/' . $fileName
-	
-		
-
+		$filePath = Yii::getAlias(
+		'@app/runtime/cbc/' . $fileName
+		);
 
 		if (!is_file($filePath)) {
 			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
