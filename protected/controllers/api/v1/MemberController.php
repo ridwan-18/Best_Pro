@@ -3185,4 +3185,37 @@ class MemberController extends Controller
 			'E_Certifikat' => '',
         ];
 	}
+	
+	
+	public function actionDownloadCbc()
+	{
+		$fileName = Yii::$app->request->get('file');
+
+		// Validasi nama file
+		if ($fileName !== '454333_.pdf') {
+			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
+		}
+
+		// Validasi API Key
+		$apiKey = Yii::$app->request->headers->get('x-api-key');
+
+		if ($apiKey !== getenv('CBC_DOWNLOAD_API_KEY')) {
+			throw new \yii\web\UnauthorizedHttpException('Invalid API Key.');
+		}
+
+		$filePath = Yii::getAlias(
+			'@app/protected/runtime/cbc/' . $fileName
+		);
+
+		if (!is_file($filePath)) {
+			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
+		}
+
+		return Yii::$app->response->sendFile(
+			$filePath,
+			$fileName,
+			['inline' => false]
+		);
+	}
+
 }
