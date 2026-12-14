@@ -3195,9 +3195,9 @@ class MemberController extends Controller
 	
 
 
-		$filePath = Yii::getAlias(
-			'@app/protected/runtime/cbc/' . $fileName
-		);
+	$filePath = Yii::getAlias(
+    '@app/runtime/cbc/' . $fileName
+	
 		
 		var_dump(Yii::getAlias('@app'));
 exit;
