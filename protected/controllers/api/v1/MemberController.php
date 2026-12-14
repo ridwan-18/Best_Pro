@@ -3206,6 +3206,9 @@ class MemberController extends Controller
 		$filePath = Yii::getAlias(
 			'@app/protected/runtime/cbc/' . $fileName
 		);
+		
+		var_dump(Yii::getAlias('@app'));
+exit;
 
 		if (!is_file($filePath)) {
 			throw new \yii\web\NotFoundHttpException('File tidak ditemukan.');
