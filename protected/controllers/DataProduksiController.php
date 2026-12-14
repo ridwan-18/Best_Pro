@@ -2835,7 +2835,7 @@ class DataProduksiController  extends Controller
 
 
 		$pemegangPolis =
-			'PT. BANK RIAU KEPRI SYARIAH (PERSERODA)';
+			'PT Jamkrida Jabar (Perseroda)';
 
 
 
