@@ -2516,7 +2516,7 @@ class DataProduksiController  extends Controller
 	
 
 		$fileName =
-			$id_pengajuan . '_' . '.pdf';
+			$id_pengajuan . '.pdf';
 
 		$pdfFileName = $fileName;
 
