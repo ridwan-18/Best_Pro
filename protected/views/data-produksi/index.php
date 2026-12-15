@@ -11,7 +11,7 @@ use app\models\Utils;
 
 $this->title = 'Data Produksi - ' . Yii::$app->name;
 ?>
-<div class="member-index">
+<div class="production-page">
     <div class="modal fade" id="search-modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true" style="display: none;">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
