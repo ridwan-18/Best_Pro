@@ -38,25 +38,19 @@ foreach ([
 
         <div class="production-actions">
 
-            <?= Html::a(
-                '<i class="fa fa-search"></i> Search',
-                'javascript:void(0)',
-                [
-                    'class' => 'btn btn-search',
-                    'data-toggle' => 'modal',
-                    'data-target' => '#search-modal',
-                ]
-            ) ?>
+           <?= Html::input('text', 'start_date',
+			Yii::$app->request->get('start_date'), [
+			'class' => 'form-control dtpckr',
+			'id' => 'filter-start-date',
+			'placeholder' => 'YYYY-MM-DD',
+			]) ?>
 
-            <?= Html::a(
-                '<i class="fa fa-calendar"></i> Filter Tanggal',
-                'javascript:void(0)',
-                [
-                    'class' => 'btn btn-date',
-                    'data-toggle' => 'modal',
-                    'data-target' => '#search-modal-filter',
-                ]
-            ) ?>
+			<?= Html::input('text', 'end_date',
+				Yii::$app->request->get('end_date'), [
+				'class' => 'form-control dtpckr',
+				'id' => 'filter-end-date',
+				'placeholder' => 'YYYY-MM-DD',
+			]) ?>
 
             <?= Html::a(
                 '<i class="fa fa-file-excel-o"></i> Export Excel',
@@ -587,4 +581,13 @@ foreach ([
 }
 </style>
 
-
+<script>
+$(function () {
+    $('.dtpckr').datepicker({
+        format: 'yyyy-mm-dd',
+        autoclose: true,
+        todayHighlight: true,
+        orientation: 'bottom'
+    });
+});
+</script>
