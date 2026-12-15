@@ -1,4 +1,4 @@
-```php
+
 <?php
 
 use yii\helpers\Html;
@@ -266,4 +266,325 @@ foreach ([
 
     </div>
 </div>
-```
+
+<style>
+
+.production-page {
+    padding: 5px 0 25px;
+    color: #344054;
+}
+
+.production-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.production-header h2 {
+    font-size: 25px;
+    font-weight: 700;
+    color: #253858;
+    margin: 8px 0 5px;
+}
+
+.production-header p {
+    color: #8492a6;
+    margin: 0;
+    font-size: 13px;
+}
+
+.production-breadcrumb {
+    font-size: 12px;
+    color: #98a2b3;
+}
+
+.production-breadcrumb span {
+    margin: 0 8px;
+}
+
+.production-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.production-actions .btn {
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,.05);
+    transition: .2s;
+}
+
+.production-actions .btn:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+.btn-search {
+    background: #e9f2ff;
+    color: #2874c8;
+}
+
+.btn-date {
+    background: #f0edff;
+    color: #7254c8;
+}
+
+.btn-export {
+    background: #e5f7ed;
+    color: #198754;
+}
+
+/* CARD */
+
+.production-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #edf0f5;
+    box-shadow: 0 4px 20px rgba(30,50,90,.045);
+    overflow: hidden;
+}
+
+.production-card-header {
+    padding: 20px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.production-card-header h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #253858;
+    margin: 0 0 5px;
+}
+
+.production-card-header span {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+.production-card-header .table-info {
+    background: #f4f7fb;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    color: #667085;
+}
+
+/* TABLE */
+
+.production-table {
+    margin-bottom: 0;
+    min-width: 1500px;
+    font-size: 12px;
+}
+
+.production-table thead th {
+    background: #f7f9fc;
+    color: #667085;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    padding: 15px 12px;
+    border-top: none;
+    border-bottom: 1px solid #e9edf3;
+    white-space: nowrap;
+}
+
+.production-table tbody td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    border-top: 1px solid #f0f2f6;
+    color: #475467;
+    white-space: nowrap;
+}
+
+.production-table tbody tr {
+    transition: background .2s;
+}
+
+.production-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.product-name {
+    color: #2874c8;
+    font-weight: 600;
+}
+
+.batch-number,
+.member-number {
+    font-family: monospace;
+    font-size: 12px;
+    color: #475467;
+}
+
+.money {
+    font-weight: 600;
+    color: #344054 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.user-name {
+    color: #667085;
+}
+
+/* STATUS */
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-success {
+    color: #16804a;
+    background: #e6f7ed;
+}
+
+.status-warning {
+    color: #a66b00;
+    background: #fff4d9;
+}
+
+.status-danger {
+    color: #c0392b;
+    background: #fdebea;
+}
+
+.status-default {
+    color: #667085;
+    background: #f0f2f5;
+}
+
+/* ACTION */
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.btn-action {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 6px;
+    text-decoration: none !important;
+    transition: .2s;
+}
+
+.btn-view {
+    color: #2874c8;
+    background: #e9f2ff;
+}
+
+.btn-delete {
+    color: #dc3545;
+    background: #fdebea;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+    opacity: .8;
+}
+
+/* EMPTY DATA */
+
+.empty-data {
+    text-align: center;
+    padding: 55px 20px !important;
+    color: #98a2b3 !important;
+}
+
+.empty-data i {
+    font-size: 35px;
+    margin-bottom: 12px;
+}
+
+.empty-data h5 {
+    color: #475467;
+    font-weight: 700;
+}
+
+.empty-data p {
+    margin: 0;
+}
+
+/* FOOTER */
+
+.production-footer {
+    padding: 17px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-top: 1px solid #edf0f5;
+}
+
+.production-footer > span {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+.production-pagination {
+    margin: 0;
+    gap: 4px;
+}
+
+.production-pagination .page-link {
+    border: none;
+    border-radius: 6px !important;
+    color: #667085;
+    font-size: 12px;
+    min-width: 32px;
+    text-align: center;
+}
+
+.production-pagination .active .page-link {
+    background: #2874c8;
+    color: #fff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .production-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .production-actions {
+        width: 100%;
+    }
+
+    .production-actions .btn {
+        flex: 1;
+    }
+
+    .production-card-header {
+        padding: 15px;
+    }
+
+    .production-footer {
+        padding: 15px;
+    }
+}
+</style>
+
+
