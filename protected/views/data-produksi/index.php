@@ -644,6 +644,34 @@ body .production-pagination {
     font-weight: 700 !important;
 }
 
+
+/* BORDER SETIAP KOTAK TABEL */
+
+/* Header tabel */
+body .production-table thead th {
+    border: 1px solid #405572 !important;
+    border-bottom: 2px solid #1d2f49 !important;
+}
+
+/* Semua kotak isi tabel */
+body .production-table tbody td {
+    border: 1px solid #dce3ec !important;
+    padding: 14px 12px !important;
+}
+
+/* Efek hover */
+body .production-table tbody tr:hover td {
+    background: #f0f5fc !important;
+    border-color: #b8c9df !important;
+}
+
+/* Border luar tabel */
+body .production-table {
+    border: 1px solid #dce3ec !important;
+    border-collapse: collapse !important;
+}
+
+
 CSS;
 
 $this->registerCss($css);
