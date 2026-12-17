@@ -327,7 +327,7 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 
 										if ($approve === '') {
 											$approveClass = 'status-warning';
-											$approveLabel = 'BELUM ADA';
+											$approveLabel = ' ';
 										} else {
 											$approveLower = strtolower($approve);
 											$approveLabel = $approve;
