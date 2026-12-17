@@ -320,23 +320,41 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                                     </span>
                                 </td>
 
-                                <td>
-                                    <?php
-                                    $approve = strtolower(trim($model['approve']));
-                                    $approveClass = 'status-default';
+                               
+									<td>
+										<?php
+										$approve = trim((string)($model['approve'] ?? ''));
 
-                                    if (in_array($approve, ['approved', 'approve', 'disetujui', 'complete', 'completed'])) {
-                                        $approveClass = 'status-success';
-                                    } elseif (in_array($approve, ['pending', 'process', 'proses'])) {
-                                        $approveClass = 'status-warning';
-                                    } elseif (in_array($approve, ['rejected', 'reject', 'ditolak'])) {
-                                        $approveClass = 'status-danger';
-                                    }
-                                    ?>
-                                    <span class="status-badge <?= $approveClass; ?>">
-                                        <?= Html::encode($model['approve']); ?>
-                                    </span>
-                                </td>
+										if ($approve === '') {
+											$approveClass = 'status-warning';
+											$approveLabel = 'BELUM ADA';
+										} else {
+											$approveLower = strtolower($approve);
+											$approveLabel = $approve;
+
+											if (in_array($approveLower, [
+												'approved', 'approve', 'disetujui', 'complete', 'completed'
+											])) {
+												$approveClass = 'status-success';
+											} elseif (in_array($approveLower, [
+												'pending', 'process', 'proses'
+											])) {
+												$approveClass = 'status-warning';
+											} elseif (in_array($approveLower, [
+												'rejected', 'reject', 'ditolak'
+											])) {
+												$approveClass = 'status-danger';
+											} else {
+												$approveClass = 'status-default';
+											}
+										}
+										?>
+
+										<span class="status-badge <?= $approveClass; ?>">
+											<?= Html::encode($approveLabel); ?>
+										</span>
+									</td>
+
 
                                 <td>
                                     <?= Html::encode($model['created_at']); ?>
