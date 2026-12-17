@@ -624,6 +624,26 @@ body .production-pagination .active .page-link {
     }
 }
 
+body .production-table th,
+body .production-table td {
+    font-weight: 700 !important;
+}
+
+/* Memastikan teks header tetap tebal */
+body .production-table thead th {
+    font-weight: 700 !important;
+}
+
+/* Badge status */
+body .production-table .status-badge {
+    font-weight: 700 !important;
+}
+
+/* Pagination */
+body .production-pagination {
+    font-weight: 700 !important;
+}
+
 CSS;
 
 $this->registerCss($css);
