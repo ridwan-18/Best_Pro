@@ -1032,7 +1032,7 @@ class CreateMemberController extends Controller
 				'.'
 			),
 			// 'nett_premium' => $nettPremium,
-			'net_premium' => $net_premi
+			'net_premium' => $net_premi,
 			'net_formatted' => 'Rp ' . number_format($net_premi, 0, ',', '.'),
 		];
 	}
