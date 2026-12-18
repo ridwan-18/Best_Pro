@@ -765,24 +765,8 @@ $this->registerCss($css);
                         </div>
 
                     </div>
-
-                    <div class="col-md-4 col-sm-6 mb-3">
-
-                        <div class="premium-result highlight">
-
-                            <div class="result-label">
-                                Gross Premium
-                            </div>
-
-                            <div id="premium-display" class="result-value">
-                                -
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="col-md-4 col-sm-6 mb-3">
+					
+					  <div class="col-md-4 col-sm-6 mb-3">
 
                         <div class="premium-result">
 
@@ -797,6 +781,24 @@ $this->registerCss($css);
                         </div>
 
                     </div>
+
+                    <div class="col-md-4 col-sm-6 mb-3">
+
+                        <div class="premium-result ">
+
+                            <div class="result-label">
+                                Gross Premium
+                            </div>
+
+                            <div id="premium-display" class="result-value">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                  
 
                     <div class="col-md-4 col-sm-6 mb-3">
 
@@ -833,7 +835,7 @@ $this->registerCss($css);
 					
 					 <div class="col-md-4 col-sm-6 mb-2">
 
-                        <div class="net-result">
+                        <div class="net-result highlight">
 
                             <div class="result-label">
                                 Nett Premium
