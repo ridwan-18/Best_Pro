@@ -835,7 +835,7 @@ $this->registerCss($css);
 					
 					 <div class="col-md-4 col-sm-6 mb-2">
 
-                        <div class="net-result highlight">
+                        <div class="premium-result highlight">
 
                             <div class="result-label">
                                 Nett Premium
