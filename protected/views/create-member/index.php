@@ -81,7 +81,7 @@ $this->title = 'Create - ' . Yii::$app->name;
 
 					<div class="col-md-6">
                             <div class="form-group">
-                                <label for="member_name">Nama participant</label>
+                                <label for="member_name">Participant Name</label>
                                 <?= Html::input('text', 'member_name', Yii::$app->request->get('member_name'), [
                                     'class' => 'form-control',
                                     'id' => 'member_name',
