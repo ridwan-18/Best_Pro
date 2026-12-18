@@ -784,6 +784,24 @@ class CreateMemberController extends Controller
 		
 		$rate = $quotationRate->rate;
 		$uw =$quotationUwLimit->medical_code;
+		
+		$model->bmi_kategori = $keadaan_sehat;
+		$model->tinggi_badan = $pernah_dirawat;
+	    $model->berat_badan = $ket_pernah_dirawat ;
+		
+		$model->bmi_kategori = $jenis_penyakit;
+		$model->tinggi_badan = $ket_nama_penyakit;
+	    $model->berat_badan = $riwayat_penyakit_keluarga ;
+		
+		$model->bmi_kategori = $perokok;
+		$model->tinggi_badan = $ket_perbatang_rokok;
+	    $model->berat_badan = $olahraga_resiko_tinggi ;
+		
+		$model->bmi_kategori = $keadaan_hamil;
+		$model->tinggi_badan = $ket_hamil;
+	 
+		
+		
         if (!$model->save(false)) {
             Yii::$app->session->setFlash('error', "Error while saving");
             return $this->render('create', [
