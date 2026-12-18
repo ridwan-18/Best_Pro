@@ -807,9 +807,9 @@ $this->registerCss($css);
     </div>
 
 
-    <div class="col-12">
+	<div class="col-12" id="health-declaration" style="display:none;">
 
-        <div class="survey-heading">
+    <div class="survey-heading">
 
             <h4>
                 04. Health Declaration
@@ -1003,6 +1003,8 @@ $this->registerCss($css);
 $script = <<< JS
 
 window.updatePremium = function() {
+	
+	$('#health-declaration').hide();
 
     var policyNo = $('#member-policy_no').val();
     var birthDate = $('#personal-birth_date').val();
@@ -1013,26 +1015,28 @@ window.updatePremium = function() {
     var tinggibadan = $('#member-tinggi_badan').val();
 
     if (
-        !policyNo ||
-        !birthDate ||
-        !startDate ||
-        !endDate ||
-        !sumInsured ||
-        !beratbadan ||
-        !tinggibadan ||
-        parseFloat(sumInsured) <= 0 ||
-        parseFloat(beratbadan) <= 0 ||
-        parseFloat(tinggibadan) <= 0
-    ) {
+    !policyNo ||
+    !birthDate ||
+    !startDate ||
+    !endDate ||
+    !sumInsured ||
+    !beratbadan ||
+    !tinggibadan ||
+    parseFloat(sumInsured) <= 0 ||
+    parseFloat(beratbadan) <= 0 ||
+    parseFloat(tinggibadan) <= 0
+	) {
 
-        $('#premium-display').html('-');
-        $('#rate-display').html('-');
-        $('#uw-display').html('-');
-        $('#bmi-display').html('-');
-        $('#extra-display').html('-');
+		$('#premium-display').html('-');
+		$('#rate-display').html('-');
+		$('#uw-display').html('-');
+		$('#bmi-display').html('-');
+		$('#extra-display').html('-');
 
-        return;
-    }
+		$('#health-declaration').hide();
+
+		return;
+	}
 
     // BMI CALCULATION
 
@@ -1104,40 +1108,55 @@ window.updatePremium = function() {
 
         success: function(data) {
 
-            if (data.success) {
+			if (data.success) {
 
-                $('#premium-display').html(
-                    data.premium_formatted
-                );
+				$('#premium-display').html(
+					data.premium_formatted
+				);
 
-                $('#rate-display').html(
-                    data.rate
-                );
+				$('#rate-display').html(
+					data.rate
+				);
 
-                $('#uw-display').html(
-                    data.uw_limit || '-'
-                );
+				$('#uw-display').html(
+					data.uw_limit || '-'
+				);
 
-                $('#extra-display').html(
-                    data.extra_premium_formatted +
-                    ' (' + data.extra_percentage + '%)'
-                );
+				$('#extra-display').html(
+					data.extra_premium_formatted +
+					' (' + data.extra_percentage + '%)'
+				);
 
-            } else {
+				// ==================================
+				// KONDISI HEALTH DECLARATION
+				// ==================================
 
-                $('#premium-display').html(
-                    data.message
-                );
+				var uwLimit = String(data.uw_limit || '')
+					.trim()
+					.toUpperCase();
 
-                $('#rate-display').html('-');
+				if (uwLimit !== 'GOA') {
 
-                $('#uw-display').html('-');
+					$('#health-declaration').slideDown(300);
 
-                $('#extra-display').html('-');
+				} else {
 
-            }
+					$('#health-declaration').slideUp(300);
 
-        },
+				}
+
+			} else {
+
+				$('#premium-display').html(data.message);
+				$('#rate-display').html('-');
+				$('#uw-display').html('-');
+				$('#extra-display').html('-');
+
+				$('#health-declaration').hide();
+
+			}
+
+		},
 
         error: function(xhr) {
 
