@@ -129,7 +129,8 @@ class Member extends \yii\db\ActiveRecord
 				'personal_no', 'branch', 'branch_code', 'account_no',
 				'bank_branch', 'status_reason', 'stnc_status',
 				'stnc_reason', 'acc_status', 'em_notes', 'uw_notes',
-				'id_loan', 'bmi_kategori'
+				'id_loan', 'bmi_kategori','keadaan_sehat','pernah_dirawat','ket_pernah_dirawat','jenis_penyakit','ket_nama_penyakit','riwayat_penyakit_keluarga','perokok','ket_perbatang_rokok',
+				'olahraga_resiko_tinggi','keadaan_hamil','ket_hamil'
 			], 'string', 'max' => 255],
 
 			[['status', 'member_status', 'reas_status'], 'string', 'max' => 20],
@@ -200,7 +201,18 @@ class Member extends \yii\db\ActiveRecord
 			'tinggi_badan' => 'tinggi_badan',
 			'berat_badan' => 'berat_badan',
 			'bmi' => 'bmi',
-			'bmi_kategori' => 'bmi_kategori'
+			'bmi_kategori' => 'bmi_kategori',
+			'keadaan_sehat' => 'keadaan_sehat',
+			'pernah_dirawat' => 'pernah_dirawat',
+			'ket_pernah_dirawat' => 'ket_pernah_dirawat',
+			'jenis_penyakit' => 'jenis_penyakit',
+			'ket_nama_penyakit' => 'ket_nama_penyakit',
+			'riwayat_penyakit_keluarga' => 'riwayat_penyakit_keluarga',
+			'perokok' => 'perokok',
+			'ket_perbatang_rokok' => 'ket_perbatang_rokok',
+			'olahraga_resiko_tinggi' => 'olahraga_resiko_tinggi',
+			'keadaan_hamil' => 'keadaan_hamil',
+			'ket_hamil' => 'ket_hamil',
 			
         ];
     }
