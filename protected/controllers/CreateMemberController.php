@@ -627,25 +627,19 @@ class CreateMemberController extends Controller
 		
 		
 		$keadaan_sehat = $model->keadaan_sehat;
-		$pernah_dirawat = $model->tinggi_badan;
-	    $ket_pernah_dirawat = $model->berat_badan;
+		$pernah_dirawat = $model->pernah_dirawat;
+	    $ket_pernah_dirawat = $model->ket_pernah_dirawat;
 		
-		$jenis_penyakit = $model->bmi_kategori;
-		$ket_nama_penyakit = $model->tinggi_badan;
-	    $riwayat_penyakit_keluarga =  $model->berat_badan ;
+		$jenis_penyakit = $model->jenis_penyakit;
+		$ket_nama_penyakit = $model->ket_nama_penyakit;
+	    $riwayat_penyakit_keluarga =  $model->riwayat_penyakit_keluarga ;
 		
-		$perokok = $model->bmi_kategori;
-		$ket_perbatang_rokok = $model->tinggi_badan;
-	    $olahraga_resiko_tinggi =  $model->berat_badan ;
+		$perokok = $model->perokok;
+		$ket_perbatang_rokok = $model->ket_perbatang_rokok;
+	    $olahraga_resiko_tinggi =  $model->olahraga_resiko_tinggi ;
 		
-		$keadaan_hamil = $model->bmi_kategori;
+		$keadaan_hamil = $model->keadaan_hamil;
 		$ket_hamil = $model->ket_hamil;
-		
-		
-		
-		
-
-		
 		
 		$tinggiMeter = $tinggi_badan / 100;
 		$bmi = ($tinggiMeter > 0) ? $berat_badan / ($tinggiMeter * $tinggiMeter) : 0;
