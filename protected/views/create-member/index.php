@@ -71,10 +71,20 @@ $this->title = 'Create - ' . Yii::$app->name;
 						
 					 <div class="col-md-6">
                             <div class="form-group">
-                                <label for="username">Cabang</label>
+                                <label for="username">User</label>
                                 <?= Html::input('text', 'username', Yii::$app->request->get('username'), [
                                     'class' => 'form-control',
                                     'id' => 'username',
+                                ]) ?>
+                            </div>
+                        </div>
+
+					<div class="col-md-6">
+                            <div class="form-group">
+                                <label for="member_name">Nama participant</label>
+                                <?= Html::input('text', 'member_name', Yii::$app->request->get('member_name'), [
+                                    'class' => 'form-control',
+                                    'id' => 'member_name',
                                 ]) ?>
                             </div>
                         </div>	

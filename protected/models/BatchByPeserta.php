@@ -372,6 +372,16 @@ class BatchByPeserta extends \yii\db\ActiveRecord
 				$tableMember . '.batch_no' => $paramsGetAllProduksi['batch_no']
 			]);
 		}
+		
+		if (
+			isset($paramsGetAllProduksi['member_name']) &&
+			$paramsGetAllProduksi['member_name'] !== null &&
+			$paramsGetAllProduksi['member_name'] !== ''
+		) {
+			$query->andWhere([
+				$tableMember . '.member_name' => $paramsGetAllProduksi['member_name']
+			]);
+		}
 
 		/*
 		 * ============================================================

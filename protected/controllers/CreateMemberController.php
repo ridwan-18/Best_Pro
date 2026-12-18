@@ -80,6 +80,7 @@ class CreateMemberController extends Controller
 			'end_date' => Yii::$app->request->get('end_date'),
 			'id_loan' => Yii::$app->request->get('id_loan'),
 			'username' => Yii::$app->request->get('username'),
+			'member_name' => Yii::$app->request->get('member_name'),
 		];
 
 		$totalModel = BatchByPeserta::countAllDataproduksi(
