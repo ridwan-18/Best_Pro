@@ -623,6 +623,27 @@ class CreateMemberController extends Controller
 		$currentDate = new \DateTime();
 		$tinggi_badan = $model->tinggi_badan;
 		$berat_badan = $model->berat_badan;
+		
+		
+		
+		$keadaan_sehat = $model->keadaan_sehat;
+		$pernah_dirawat = $model->tinggi_badan;
+	    $ket_pernah_dirawat = $model->berat_badan;
+		
+		$jenis_penyakit = $model->bmi_kategori;
+		$ket_nama_penyakit = $model->tinggi_badan;
+	    $riwayat_penyakit_keluarga =  $model->berat_badan ;
+		
+		$perokok = $model->bmi_kategori;
+		$ket_perbatang_rokok = $model->tinggi_badan;
+	    $olahraga_resiko_tinggi =  $model->berat_badan ;
+		
+		$keadaan_hamil = $model->bmi_kategori;
+		$ket_hamil = $model->ket_hamil;
+		
+		
+		
+		
 
 		
 		
@@ -785,20 +806,20 @@ class CreateMemberController extends Controller
 		$rate = $quotationRate->rate;
 		$uw =$quotationUwLimit->medical_code;
 		
-		$model->bmi_kategori = $keadaan_sehat;
-		$model->tinggi_badan = $pernah_dirawat;
-	    $model->berat_badan = $ket_pernah_dirawat ;
+		$model->keadaan_sehat = $keadaan_sehat;
+		$model->pernah_dirawat = $pernah_dirawat;
+	    $model->ket_pernah_dirawat = $ket_pernah_dirawat ;
 		
-		$model->bmi_kategori = $jenis_penyakit;
-		$model->tinggi_badan = $ket_nama_penyakit;
-	    $model->berat_badan = $riwayat_penyakit_keluarga ;
+		$model->jenis_penyakit = $jenis_penyakit;
+		$model->ket_nama_penyakit = $ket_nama_penyakit;
+	    $model->riwayat_penyakit_keluarga = $riwayat_penyakit_keluarga ;
 		
-		$model->bmi_kategori = $perokok;
-		$model->tinggi_badan = $ket_perbatang_rokok;
-	    $model->berat_badan = $olahraga_resiko_tinggi ;
+		$model->perokok = $perokok;
+		$model->ket_perbatang_rokok = $ket_perbatang_rokok;
+	    $model->olahraga_resiko_tinggi = $olahraga_resiko_tinggi ;
 		
-		$model->bmi_kategori = $keadaan_hamil;
-		$model->tinggi_badan = $ket_hamil;
+		$model->keadaan_hamil = $keadaan_hamil;
+		$model->ket_hamil = $ket_hamil;
 	 
 		
 		
