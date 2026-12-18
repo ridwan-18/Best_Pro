@@ -1,6 +1,4 @@
-`
 <?php
-
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use app\widgets\Alert;
@@ -221,6 +219,121 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                     ]
                 ) ?>
             </div>
+			
+			
+			<div class="col-12 ul-survey">
+			<ol>
+
+        <li>
+            <label>Apakah Anda saat ini dalam keadaan sehat?</label>
+            <?= $form->field($model, 'keadaan_sehat')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+            <hr>
+        </li>
+
+        <li>
+            <label>Apakah Anda Pernah mendapatkan perawatan di rumah sakit dalam waktu 2 (dua) tahun terakhir? Jika "Ya", sakit apa?</label>
+
+            <?= $form->field($model, 'pernah_dirawat')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <?= $form->field($model, 'ket_pernah_dirawat')->textarea([
+                'rows' => 3
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+        <li>
+            <label>
+                Apakah Anda pernah menderita sakit atau sedang dalam perawatan atau mempunyai
+                keluhan/gejala-gejala salah satu atau lebih penyakit berikut ini:
+                Darah Tinggi, Darah Rendah, Jantung, Stroke, TBC, Paru-paru,
+                Gangguan Ginjal, Epilepsi, Diabetes, Asma, Hati (Liver),
+                Kelamin, Kanker, HIV/AIDS? Jika "Ya", penyakit apa?
+            </label>
+
+            <?= $form->field($model, 'jenis_penyakit')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <?= $form->field($model, 'ket_nama_penyakit')->textarea([
+                'rows' => 3
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+        <li>
+            <label>
+                Apakah ada anggota keluarga (ayah/ibu/adik/kakak) yang menderita penyakit
+                jantung, kanker, stroke, diabetes melitus sebelum mencapai usia 60 tahun?
+            </label>
+
+            <?= $form->field($model, 'riwayat_penyakit_keluarga')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+        <li>
+            <label>Apakah Anda perokok? Bila "Ya", berapa batang sehari?</label>
+
+            <?= $form->field($model, 'perokok')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <?= $form->field($model, 'ket_perbatang_rokok')->textarea([
+                'rows' => 3
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+        <li>
+            <label>
+                Apakah Anda melakukan/pernah melakukan olahraga yang berisiko tinggi
+                (mendaki gunung, layar gantung, olahraga bermotor, menyelam, dll)
+                atau melakukan penerbangan selain sebagai penumpang komersial
+                yang berjadwal?
+            </label>
+
+            <?= $form->field($model, 'olahraga_resiko_tinggi')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+        <li>
+            <label>
+                Khusus wanita, apakah Anda dalam keadaan hamil?
+                Jika "Ya", berapa bulan?
+            </label>
+
+            <?= $form->field($model, 'keadaan_hamil')->radioList([
+                1 => 'Ya',
+                0 => 'Tidak',
+            ])->label(false) ?>
+
+            <?= $form->field($model, 'ket_hamil')->textarea([
+                'rows' => 3
+            ])->label(false) ?>
+
+            <hr>
+        </li>
+
+    </ol>
+</div>
 
             <?php ActiveForm::end(); ?>
         </div>
