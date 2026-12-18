@@ -1190,7 +1190,7 @@ window.updatePremium = function() {
 				);
 				
 				$('#net-display').html(
-					data.premium_formatted
+					data.net_formatted
 				);
 
 				// ==================================
