@@ -67,8 +67,10 @@ $css = <<< CSS
 }
 
 .premium-wrapper {
-    max-width: 1250px;
-    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
 }
 
 /* HEADER */
@@ -501,55 +503,8 @@ $css = <<< CSS
         padding: 15px;
     }
 }
-
-
-/* =========================================
-   FORCE FULL PAGE WIDTH
-   ========================================= */
-
-/* Container utama yang membungkus form */
-.container:has(.member-create) {
-    width: 100% !important;
-    max-width: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding-left: 15px !important;
-    padding-right: 15px !important;
-}
-
-/* Area konten utama */
-.content-wrapper:has(.member-create),
-.content:has(.member-create) {
-    width: 100% !important;
-    max-width: none !important;
-}
-
-/* Form */
-.member-create {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    padding: 20px 25px 40px !important;
-    box-sizing: border-box !important;
-}
-
-.premium-wrapper {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-}
-
-/* Pastikan semua kartu mengikuti lebar form */
-.member-create .premium-header,
-.member-create .policy-card,
-.member-create .premium-card,
-.member-create .survey-heading,
-.member-create .survey-content {
-    width: 100%;
-    box-sizing: border-box;
-}
-
+	
+	
 
 }
 
