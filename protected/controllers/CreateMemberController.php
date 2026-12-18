@@ -1012,6 +1012,8 @@ class CreateMemberController extends Controller
 
 		return [
 			'success' => true,
+			'age'  => $age,
+			'term'  => $term,
 			'premium' => $totalPremium,
 			'premium_formatted' => 'Rp ' . number_format($totalPremium, 0, ',', '.'),
 			'rate' => $quotationRate->rate,
@@ -1592,6 +1594,7 @@ class CreateMemberController extends Controller
 		}
 
 		$model->age = $age;
+		$model->term = $term;
 		$model->start_date = Yii::$app->request->post('start_date');
 		$model->end_date = Yii::$app->request->post('end_date');
 		$model->sum_insured = Yii::$app->request->post('sum_insured');

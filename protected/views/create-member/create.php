@@ -722,7 +722,7 @@ $this->registerCss($css);
                 </div>
 
                 <div>
-                    <h4>Premium Calculation</h4>
+                    <h4>Information Calculation</h4>
                     <p>
                         Automatic premium calculation based on member information
                     </p>
@@ -733,6 +733,38 @@ $this->registerCss($css);
             <div class="premium-calculation">
 
                 <div class="row">
+				
+				<div class="col-md-4 col-sm-6 mb-3">
+
+                        <div class="age-result highlight">
+
+                            <div class="result-label">
+                                Age
+                            </div>
+
+                            <div id="age-display" class="result-value">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
+					
+					<div class="col-md-4 col-sm-6 mb-3">
+
+                        <div class="term-result highlight">
+
+                            <div class="result-label">
+                                Term
+                            </div>
+
+                            <div id="term-display" class="result-value">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
 
                     <div class="col-md-4 col-sm-6 mb-3">
 
@@ -1026,7 +1058,8 @@ window.updatePremium = function() {
     parseFloat(beratbadan) <= 0 ||
     parseFloat(tinggibadan) <= 0
 	) {
-
+		$('#age-display').html('-');
+		$('#term-display').html('-');
 		$('#premium-display').html('-');
 		$('#rate-display').html('-');
 		$('#uw-display').html('-');
@@ -1079,7 +1112,9 @@ window.updatePremium = function() {
 
 
     // PREMIUM CALCULATION
-
+	
+	$('#age-display').html('...');
+	$('#term-display').html('...');
     $('#premium-display').html('Calculating...');
     $('#rate-display').html('...');
     $('#uw-display').html('...');
@@ -1109,6 +1144,14 @@ window.updatePremium = function() {
         success: function(data) {
 
 			if (data.success) {
+				
+				$('#age-display').html(
+					data.age
+				);
+				
+				$('#term-display').html(
+					data.term
+				);
 
 				$('#premium-display').html(
 					data.premium_formatted
@@ -1146,7 +1189,9 @@ window.updatePremium = function() {
 				}
 
 			} else {
-
+				
+				$('#age-display').html(data.message);
+				$('#term-display').html(data.message);
 				$('#premium-display').html(data.message);
 				$('#rate-display').html('-');
 				$('#uw-display').html('-');
@@ -1161,6 +1206,10 @@ window.updatePremium = function() {
         error: function(xhr) {
 
             console.error(xhr.responseText);
+			
+			 $('#age-display').html('-');
+			 
+			  $('#term-display').html('-');
 
             $('#premium-display').html(
                 'Error calculating premium'
