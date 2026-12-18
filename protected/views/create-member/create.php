@@ -10,9 +10,6 @@ use app\models\User;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
 
-// ======================================================
-// DATA POLICY
-// ======================================================
 
 $createdBy = Yii::$app->user->identity->id;
 $user = User::findOne(['id' => $createdBy]);
@@ -55,18 +52,18 @@ $calculateUrl = Url::to([
     'create-member/calculate-premium'
 ]);
 
-// ======================================================
-// CSS PREMIUM CORPORATE
-// ======================================================
 
 $css = <<< CSS
 
 .member-create {
     background: #f3f6fb;
-    padding: 25px 15px 40px;
-    border-radius: 12px;
+    width: 100%;
+    max-width: none;
+    padding: 20px 25px 40px;
+    border-radius: 0;
     font-family: Arial, sans-serif;
     color: #263449;
+    box-sizing: border-box;
 }
 
 .premium-wrapper {
@@ -476,6 +473,34 @@ $css = <<< CSS
     .premium-submit {
         width: 100%;
     }
+	
+	/* FULL WIDTH FORM */
+
+.member-create,
+.premium-wrapper {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.premium-wrapper {
+    margin: 0 !important;
+}
+
+.member-create .row {
+    width: 100%;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .member-create {
+        padding: 12px 10px 25px;
+    }
+
+    .premium-card {
+        padding: 15px;
+    }
+}
 
 }
 
@@ -682,10 +707,6 @@ $this->registerCss($css);
     </div>
 
 
-    <!-- ============================================= -->
-    <!-- 03 PREMIUM CALCULATION -->
-    <!-- ============================================= -->
-
     <div class="col-12">
 
         <div class="premium-card">
@@ -781,10 +802,6 @@ $this->registerCss($css);
 
     </div>
 
-
-    <!-- ============================================= -->
-    <!-- 04 HEALTH DECLARATION -->
-    <!-- ============================================= -->
 
     <div class="col-12">
 
