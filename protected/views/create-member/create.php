@@ -829,6 +829,23 @@ $this->registerCss($css);
                         </div>
 
                     </div>
+					
+					
+					 <div class="col-md-4 col-sm-6 mb-2">
+
+                        <div class="premium-result">
+
+                            <div class="result-label">
+                                Nett Premium
+                            </div>
+
+                            <div id="net-display" class="result-value">
+                                -
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
 
@@ -1065,6 +1082,7 @@ window.updatePremium = function() {
 		$('#uw-display').html('-');
 		$('#bmi-display').html('-');
 		$('#extra-display').html('-');
+		$('#net-display').html('-');
 
 		$('#health-declaration').hide();
 
@@ -1119,6 +1137,7 @@ window.updatePremium = function() {
     $('#rate-display').html('...');
     $('#uw-display').html('...');
     $('#extra-display').html('Calculating...');
+	$('#net-display').html('Calculating...');
 
 
     $.ajax({
@@ -1169,6 +1188,10 @@ window.updatePremium = function() {
 					data.extra_premium_formatted +
 					' (' + data.extra_percentage + '%)'
 				);
+				
+				$('#net-display').html(
+					data.premium_formatted
+				);
 
 				// ==================================
 				// KONDISI HEALTH DECLARATION
@@ -1196,6 +1219,7 @@ window.updatePremium = function() {
 				$('#rate-display').html('-');
 				$('#uw-display').html('-');
 				$('#extra-display').html('-');
+				$('#net-display').html('-');
 
 				$('#health-declaration').hide();
 
@@ -1220,6 +1244,7 @@ window.updatePremium = function() {
             $('#uw-display').html('-');
 
             $('#extra-display').html('-');
+			 $('#net-display').html('-');
 
         }
 

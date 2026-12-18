@@ -1009,6 +1009,7 @@ class CreateMemberController extends Controller
 		}
 
 		$extraPremium = $totalPremium * $extraPercentage / 100;
+		$net_premi = $totalPremium + $extraPremium ;
 
 		return [
 			'success' => true,
@@ -1030,7 +1031,8 @@ class CreateMemberController extends Controller
 				',',
 				'.'
 			),
-			'nett_premium' => $nettPremium
+			// 'nett_premium' => $nettPremium,
+			'nett_premium' => 'Rp ' . number_format($net_premi, 0, ',', '.'),
 		];
 	}
 
