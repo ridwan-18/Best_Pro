@@ -210,15 +210,6 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
                     -
                 </div>
             </div>
-
-            <div class="col-12 text-end mt-3">
-                <?= Html::submitButton(
-                    'Submit',
-                    [
-                        'class' => 'btn btn-primary'
-                    ]
-                ) ?>
-            </div>
 			
 			
 			<div class="col-12 ul-survey">
@@ -334,6 +325,17 @@ $calculateUrl = Url::to(['create-member/calculate-premium']);
 
     </ol>
 </div>
+			
+
+            <div class="col-12 text-end mt-3">
+                <?= Html::submitButton(
+                    'Submit',
+                    [
+                        'class' => 'btn btn-primary'
+                    ]
+                ) ?>
+            </div>
+			
 
             <?php ActiveForm::end(); ?>
         </div>
