@@ -832,8 +832,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'keadaan_sehat')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                 </li>
@@ -847,8 +847,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'pernah_dirawat')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                     <?= $form->field($model, 'ket_pernah_dirawat')->textarea([
@@ -871,8 +871,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'jenis_penyakit')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                     <?= $form->field($model, 'ket_nama_penyakit')->textarea([
@@ -891,8 +891,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'riwayat_penyakit_keluarga')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                 </li>
@@ -905,8 +905,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'perokok')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                     <?= $form->field($model, 'ket_perbatang_rokok')->textarea([
@@ -927,8 +927,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'olahraga_resiko_tinggi')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                 </li>
@@ -942,8 +942,8 @@ $this->registerCss($css);
                     </label>
 
                     <?= $form->field($model, 'keadaan_hamil')->radioList([
-                        1 => 'Ya',
-                        0 => 'Tidak',
+                        'Ya' => 'Ya',
+                        'Tidak' => 'Tidak',
                     ])->label(false) ?>
 
                     <?= $form->field($model, 'ket_hamil')->textarea([
