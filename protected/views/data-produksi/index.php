@@ -231,10 +231,9 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
             </div>
 			
 			
-			<div class="selection-toolbar">
-
+		<div class="selection-toolbar">
 			<div>
-				<span id="selectedCount">0</span> data dipilih
+				<strong><span id="selectedCount">0</span> data dipilih</strong>
 			</div>
 
 			<button type="button"
@@ -244,7 +243,6 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 				<i class="fa fa-check-circle"></i>
 				Approve Peserta Terpilih
 			</button>
-
 		</div>
 
             <div class="table-responsive">
@@ -431,7 +429,7 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                         else :
                         ?>
                             <tr>
-                                <td colspan="15" class="text-center empty-data">
+                                <td colspan="16" class="text-center empty-data">
                                     <i class="fa fa-folder-open-o"></i>
                                     <p>Tidak ada data produksi</p>
                                 </td>
@@ -468,60 +466,92 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 
 
 
+
 <?php
 $script = <<< JS
 
-// DATEPICKER
-$(document).on('click', '.dtpckr', function () {
-    $(this).datepicker({
-        format: "yyyy-mm-dd",
-        autoclose: true,
-        todayHighlight: true
-    });
+// =====================================================
+// 1. DATEPICKER
+// =====================================================
+$(document).off('focus.datepicker', '.dtpckr');
+
+$(document).on('focus.datepicker', '.dtpckr', function () {
+    if (!$(this).data('datepicker')) {
+        $(this).datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true,
+            todayHighlight: true
+        });
+    }
 });
 
 
-// FUNGSI UPDATE JUMLAH DATA DIPILIH
+// =====================================================
+// 2. UPDATE JUMLAH DATA DIPILIH
+// =====================================================
 function updateSelectedCount() {
-    var total = $('.row-checkbox:checked').length;
 
+    var total = $('.production-table tbody .row-checkbox:checked').length;
+
+    var totalCheckbox = $('.production-table tbody .row-checkbox').length;
+
+    var checkedCheckbox = $('.production-table tbody .row-checkbox:checked').length;
+
+    // Tampilkan jumlah data
     $('#selectedCount').text(total);
 
+    // Aktifkan tombol approve jika ada data dipilih
     $('#btnApproveMassal').prop('disabled', total === 0);
 
-    var totalCheckbox = $('.row-checkbox').length;
-    var checkedCheckbox = $('.row-checkbox:checked').length;
-
+    // Update checkbox pilih semua
     $('#checkAll').prop(
         'checked',
-        totalCheckbox > 0 && totalCheckbox === checkedCheckbox
+        totalCheckbox > 0 && checkedCheckbox === totalCheckbox
     );
+
+    // Jika tidak semua dipilih, hilangkan centang
+    if (checkedCheckbox < totalCheckbox) {
+        $('#checkAll').prop('checked', false);
+    }
 }
 
 
-// CHECK ALL
-$(document).off('change', '#checkAll');
-$(document).on('change', '#checkAll', function () {
-    $('.row-checkbox').prop('checked', this.checked);
-    updateSelectedCount();
-});
+// =====================================================
+// 3. CHECKBOX PILIH SEMUA
+// =====================================================
+$(document).off('change.massal', '#checkAll');
 
-// CHECK INDIVIDUAL
-$(document).off('change', '.row-checkbox');
-$(document).on('change', '.row-checkbox', function () {
-    updateSelectedCount();
-});
+$(document).on('change.massal', '#checkAll', function () {
 
-// INISIALISASI
-$(document).ready(function () {
+    var checked = $(this).prop('checked');
+
+    $('.production-table tbody .row-checkbox').prop('checked', checked);
+
     updateSelectedCount();
+
 });
 
 
-// APPROVE MASSAL
+// =====================================================
+// 4. CHECKBOX SETIAP BARIS
+// =====================================================
+$(document).off('change.massal', '.production-table .row-checkbox');
+
+$(document).on('change.massal', '.production-table .row-checkbox', function () {
+
+    updateSelectedCount();
+
+});
+
+
+// =====================================================
+// 5. APPROVE MASSAL
+// =====================================================
 $(document).off('click.massal', '#btnApproveMassal');
 
-$(document).on('click.massal', '#btnApproveMassal', function () {
+$(document).on('click.massal', '#btnApproveMassal', function (e) {
+
+    e.preventDefault();
 
     var ids = [];
 
@@ -529,25 +559,38 @@ $(document).on('click.massal', '#btnApproveMassal', function () {
         ids.push($(this).val());
     });
 
+    // Validasi pilihan
     if (ids.length === 0) {
+
         alert('Silakan pilih minimal satu peserta.');
+
         return;
     }
 
-    if (!confirm(
+    // Konfirmasi
+    var konfirmasi = confirm(
         'Apakah Anda yakin ingin approve ' +
         ids.length +
-        ' peserta terpilih?'
-    )) {
+        ' peserta terpilih?\\n\\n' +
+        'Peserta dalam batch dan policy yang sama juga akan diproses.'
+    );
+
+    if (!konfirmasi) {
         return;
     }
 
     var btn = $(this);
 
+    var tombolAwal = '<i class="fa fa-check-circle"></i> Approve Peserta Terpilih';
+
     btn.prop('disabled', true);
 
     btn.html('<i class="fa fa-spinner fa-spin"></i> Processing...');
 
+
+    // =================================================
+    // AJAX REQUEST
+    // =================================================
     $.ajax({
 
         url: 'index.php?r=data-produksi/approve-massal',
@@ -563,59 +606,72 @@ $(document).on('click.massal', '#btnApproveMassal', function () {
 
         success: function (response) {
 
-            if (response.success) {
+            if (response && response.success === true) {
 
-                alert(response.message);
+                alert(response.message || 'Approve berhasil.');
 
-                location.reload();
+                window.location.reload();
 
             } else {
 
-                alert(response.message);
+                alert(
+                    response.message ||
+                    'Approve gagal diproses.'
+                );
 
                 btn.prop('disabled', false);
 
-                btn.html('<i class="fa fa-check-circle"></i> Approve Peserta Terpilih');
+                btn.html(tombolAwal);
+
+                updateSelectedCount();
 
             }
 
         },
 
-       error: function (xhr, status, error) 
-	   {
+        error: function (xhr, status, error) {
 
-			console.log('HTTP STATUS:', xhr.status);
-			console.log('AJAX STATUS:', status);
-			console.log('ERROR:', error);
-			console.log('RESPONSE:', xhr.responseText);
+            console.log('HTTP STATUS:', xhr.status);
 
-			alert(
-				'Approve gagal!\n\n' +
-				'HTTP Status: ' + xhr.status +
-				'\nError: ' + error +
-				'\n\nSilakan tekan F12 untuk melihat detail error.'
-			);
+            console.log('AJAX STATUS:', status);
 
-			btn.prop('disabled', false);
+            console.log('ERROR:', error);
 
-			btn.html(
-				'<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
-			);
-		}
+            console.log('RESPONSE:', xhr.responseText);
+
+            alert(
+                'Approve gagal diproses!\\n\\n' +
+                'HTTP Status: ' + xhr.status +
+                '\\nError: ' + error +
+                '\\n\\nSilakan periksa Console browser dengan menekan F12.'
+            );
+
+            btn.prop('disabled', false);
+
+            btn.html(tombolAwal);
+
+            updateSelectedCount();
+
+        }
 
     });
 
 });
 
 
-// INISIALISASI
+// =====================================================
+// 6. INISIALISASI SAAT HALAMAN DIBUKA
+// =====================================================
 $(document).ready(function () {
+
     updateSelectedCount();
+
 });
 
 JS;
 
 $this->registerJs($script, \yii\web\View::POS_END);
+
 
 
 
