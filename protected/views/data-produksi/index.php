@@ -232,17 +232,21 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 			
 			
 			<div class="selection-toolbar">
+
 				<div>
 					<span id="selectedCount">0</span> data dipilih
-					
-					 <button type="button"
-							id="btnApproveMassal"
-							class="btn btn-success"
-							disabled>
-						<i class="fa fa-check-circle"></i>
-						Integrasi Peserta Terpilih
-					</button>
 				</div>
+
+				<button type="button"
+						id="btnApproveMassal"
+						class="btn btn-success"
+						disabled>
+
+					<i class="fa fa-check-circle"></i>
+					Approve Peserta Terpilih
+
+				</button>
+
 			</div>
 
             <div class="table-responsive">
@@ -250,7 +254,7 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                     <thead>
                         <tr>
 							<th class="text-center">
-							<input type="checkbox" id="checkAll">
+								<input type="checkbox" id="checkAll">
 							</th>
                             <th>No</th>
                             <th>Produk</th>
@@ -279,11 +283,9 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                         ?>
                             <tr>
 							<td class="text-center">
-								<input
-									type="checkbox"
-									class="row-checkbox"
-									value="<?= Html::encode($model['id']); ?>"
-								>
+								<input type="checkbox"
+									   class="row-checkbox"
+									   value="<?= Html::encode($model['id']); ?>">
 							</td>
 														
                                 <td class="text-muted"><?= $i; ?></td>
@@ -466,8 +468,11 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 	
 </div>
 
+
 <?php
 $script = <<< JS
+
+
 $(document).on('click', '.dtpckr', function () {
     $(this).datepicker({
         format: "yyyy-mm-dd",
@@ -487,30 +492,126 @@ $(document).on('change', '#checkAll', function () {
 });
 
 
-// CHECK PER BARIS
 $(document).on('change', '.row-checkbox', function () {
 
     var total = $('.production-table tbody .row-checkbox:visible').length;
 
     var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
 
-    $('#checkAll').prop('checked', total > 0 && total === checked);
+    $('#checkAll').prop(
+        'checked',
+        total > 0 && total === checked
+    );
 
     updateSelectedCount();
 });
 
-
-// UPDATE JUMLAH CHECKLIST
 function updateSelectedCount() {
 
     var total = $('.production-table tbody .row-checkbox:checked').length;
 
     $('#selectedCount').text(total);
 
+    // Aktifkan tombol jika ada data dipilih
+    $('#btnApproveMassal').prop('disabled', total === 0);
 }
 
 
-// RESET CHECK ALL KETIKA HALAMAN DATATABLE BERUBAH
+$(document).on('click', '#btnApproveMassal', function () {
+
+    var ids = [];
+
+    // Ambil seluruh ID yang dicentang
+    $('.production-table tbody .row-checkbox:checked').each(function () {
+
+        ids.push($(this).val());
+
+    });
+
+    // Validasi pilihan
+    if (ids.length === 0) {
+
+        alert('Silakan pilih minimal satu peserta.');
+
+        return;
+    }
+
+    // Konfirmasi
+    var konfirmasi = confirm(
+        'Apakah Anda yakin ingin approve ' +
+        ids.length +
+        ' peserta terpilih?\n\n' +
+        'Seluruh peserta dalam batch dan policy yang sama juga akan diproses.'
+    );
+
+    if (!konfirmasi) {
+        return;
+    }
+
+    var btn = $(this);
+
+    // Nonaktifkan tombol selama proses
+    btn.prop('disabled', true);
+
+    btn.html(
+        '<i class="fa fa-spinner fa-spin"></i> Processing...'
+    );
+
+    // Kirim request ke Controller
+    $.ajax({
+
+        url: 'index.php?r=data-produksi/approve-massal',
+
+        type: 'POST',
+
+        dataType: 'json',
+
+        data: {
+            ids: ids,
+            _csrf: yii.getCsrfToken()
+        },
+
+        success: function (response) {
+
+            if (response.success) {
+
+                alert(response.message);
+
+                // Refresh tabel
+                location.reload();
+
+            } else {
+
+                alert(response.message);
+
+                btn.prop('disabled', false);
+
+                btn.html(
+                    '<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
+                );
+
+            }
+
+        },
+
+        error: function (xhr) {
+
+            alert('Terjadi kesalahan saat memproses approve.');
+
+            console.log(xhr.responseText);
+
+            btn.prop('disabled', false);
+
+            btn.html(
+                '<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
+            );
+
+        }
+
+    });
+
+});
+
 $(document).on('draw.dt', '.production-table', function () {
 
     $('#checkAll').prop('checked', false);
@@ -520,82 +621,16 @@ $(document).on('draw.dt', '.production-table', function () {
 });
 
 
-// CHECK ALL
-$(document).on('change', '#checkAll', function () {
-    var checked = $(this).is(':checked');
-
-    $('.production-table tbody .row-checkbox:visible')
-        .prop('checked', checked);
+$(document).ready(function () {
 
     updateSelectedCount();
+
 });
-
-// CHECK PER BARIS
-$(document).on('change', '.row-checkbox', function () {
-    var total = $('.production-table tbody .row-checkbox:visible').length;
-
-    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
-
-    $('#checkAll').prop('checked', total > 0 && total === checked);
-
-    updateSelectedCount();
-});
-
-// UPDATE JUMLAH DATA
-function updateSelectedCount() {
-    var total = $('.production-table tbody .row-checkbox:checked').length;
-
-    $('#selectedCount').text(total);
-
-    $('#btnApproveMassal').prop('disabled', total === 0);
-}
-
-// APPROVE MASSAL
-$(document).on('click', '#btnApproveMassal', function () {
-
-    var ids = [];
-
-    $('.production-table tbody .row-checkbox:checked').each(function () {
-        ids.push($(this).val());
-    });
-
-    if (ids.length === 0) {
-        alert('Pilih minimal satu peserta.');
-        return;
-    }
-
-    if (!confirm('Apakah Anda yakin ingin approve ' + ids.length + ' peserta terpilih?')) {
-        return;
-    }
-
-    $.ajax({
-        url: 'index.php?r=data-produksi/approve-massal',
-        type: 'POST',
-        dataType: 'json',
-        data: {
-            ids: ids,
-            _csrf: yii.getCsrfToken()
-        },
-        success: function (response) {
-
-            if (response.success) {
-                alert(response.message);
-                location.reload();
-            } else {
-                alert(response.message);
-            }
-
-        },
-        error: function () {
-            alert('Terjadi kesalahan saat memproses approve.');
-        }
-    });
-
-  });
-
 
 JS;
+
 $this->registerJs($script, \yii\web\View::POS_END);
+
 
 
 
