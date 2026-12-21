@@ -589,13 +589,9 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
 
 
 	$.ajax({
-
 		url: 'index.php?r=data-produksi/approve-massal',
-
 		type: 'POST',
-
 		dataType: 'json',
-
 		data: {
 			ids: ids,
 			_csrf: yii.getCsrfToken()
@@ -603,24 +599,16 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
 
 		success: function (response) {
 
-			console.log('RESPONSE JSON:', response);
-
 			if (response && response.success === true) {
-
 				alert(response.message || 'Approve berhasil.');
-
 				window.location.reload();
-
 			} else {
-
-				alert(response.message || 'Approve gagal diproses.');
+				alert(response.message || 'Approve gagal.');
 
 				btn.prop('disabled', false);
 				btn.html(tombolAwal);
-
 				updateSelectedCount();
 			}
-
 		},
 
 		error: function (xhr, status, error) {
@@ -628,37 +616,14 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
 			console.log('HTTP STATUS:', xhr.status);
 			console.log('AJAX STATUS:', status);
 			console.log('ERROR:', error);
+			console.log('RESPONSE:', xhr.responseText);
 
-			// Tampilkan isi asli dari server
-			console.log('RESPONSE TEXT:', xhr.responseText);
-
-			// Coba tampilkan pesan server jika berupa JSON
-			var pesan = 'Server mengirim respons yang bukan JSON.';
-
-			try {
-				var hasil = JSON.parse(xhr.responseText);
-
-				if (hasil.message) {
-					pesan = hasil.message;
-				}
-
-			} catch (e) {
-				pesan = xhr.responseText.substring(0, 1000);
-			}
-
-			alert(
-				'APPROVE GAGAL\n\n' +
-				'HTTP: ' + xhr.status +
-				'\nStatus: ' + status +
-				'\n\nRespons server:\n' + pesan
-			);
+			alert('Approve gagal. HTTP Status: ' + xhr.status);
 
 			btn.prop('disabled', false);
 			btn.html(tombolAwal);
-
 			updateSelectedCount();
 		}
-
 	});
 
 
