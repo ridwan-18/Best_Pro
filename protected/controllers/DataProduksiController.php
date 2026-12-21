@@ -3560,24 +3560,42 @@ class DataProduksiController  extends Controller
 	}
 	
 
+	
 	public function actionApproveMassal()
 	{
-		if (
-			Yii::$app->user->isGuest
-			|| !User::findIdentityByAccessToken(Yii::$app->user->identity->access_token)
-		) {
-			return $this->goHome();
+		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+
+		// Validasi login
+		if (Yii::$app->user->isGuest) {
+			return [
+				'success' => false,
+				'message' => 'Sesi login sudah berakhir. Silakan login kembali.'
+			];
 		}
 
+		// Validasi access token
+		if (
+			!User::findIdentityByAccessToken(
+				Yii::$app->user->identity->access_token
+			)
+		) {
+			return [
+				'success' => false,
+				'message' => 'Access token tidak valid.'
+			];
+		}
+
+		// Ambil ID dari checkbox
 		$ids = Yii::$app->request->post('ids', []);
 
 		if (!is_array($ids) || empty($ids)) {
 			return [
 				'success' => false,
-				'message' => 'Silakan pilih minimal satu peserta.'
+				'message' => 'Tidak ada peserta yang dipilih.'
 			];
 		}
 
+		// Bersihkan ID
 		$ids = array_values(array_unique(array_filter(
 			array_map('intval', $ids),
 			function ($id) {
@@ -3596,6 +3614,7 @@ class DataProduksiController  extends Controller
 
 		try {
 
+			// Update seluruh peserta yang dipilih
 			$total = Member::updateAll(
 				[
 					'status' => Member::STATUS_INFORCE,
@@ -3614,10 +3633,12 @@ class DataProduksiController  extends Controller
 
 		} catch (\Throwable $e) {
 
-			$transaction->rollBack();
+			if ($transaction->isActive) {
+				$transaction->rollBack();
+			}
 
 			Yii::error(
-				'Approve Massal Error: ' . $e->getMessage(),
+				$e->getMessage(),
 				__METHOD__
 			);
 
@@ -3627,7 +3648,6 @@ class DataProduksiController  extends Controller
 			];
 		}
 	}
-
 
 
 }
