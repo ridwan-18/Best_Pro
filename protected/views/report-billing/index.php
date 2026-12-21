@@ -842,12 +842,6 @@ $filters = [
 	
 <?php
 
-use yii\helpers\Html;
-use yii\helpers\Url;
-
-// ==========================================
-// DATA LAPORAN MINGGUAN
-// ==========================================
 
 $weeklyRows = isset($weeklySummary) && is_array($weeklySummary)
     ? $weeklySummary
