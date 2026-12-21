@@ -233,21 +233,19 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 			
 			<div class="selection-toolbar">
 
-				<div>
-					<span id="selectedCount">0</span> data dipilih
-				</div>
-
-				<button type="button"
-						id="btnApproveMassal"
-						class="btn btn-success"
-						disabled>
-
-					<i class="fa fa-check-circle"></i>
-					Approve Peserta Terpilih
-
-				</button>
-
+			<div>
+				<span id="selectedCount">0</span> data dipilih
 			</div>
+
+			<button type="button"
+					id="btnApproveMassal"
+					class="btn btn-success"
+					disabled>
+				<i class="fa fa-check-circle"></i>
+				Approve Peserta Terpilih
+			</button>
+
+		</div>
 
             <div class="table-responsive">
                 <table class="table production-table nowrap">
@@ -284,8 +282,8 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                             <tr>
 							<td class="text-center">
 								<input type="checkbox"
-									   class="row-checkbox"
-									   value="<?= Html::encode($model['id']); ?>">
+							   class="row-checkbox"
+							   value="<?= Html::encode($model['id']); ?>">
 							</td>
 														
                                 <td class="text-muted"><?= $i; ?></td>
@@ -469,12 +467,11 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 </div>
 
 
+
 <?php
 $script = <<< JS
 
-// ==================================================
-// 1. DATEPICKER
-// ==================================================
+// DATEPICKER
 $(document).on('click', '.dtpckr', function () {
     $(this).datepicker({
         format: "yyyy-mm-dd",
@@ -484,96 +481,82 @@ $(document).on('click', '.dtpckr', function () {
 });
 
 
-// ==================================================
-// 2. CHECK ALL
-// ==================================================
-$(document).on('change', '#checkAll', function () {
-
-    var checked = $(this).is(':checked');
-
-    $('.production-table tbody .row-checkbox:visible')
-        .prop('checked', checked);
-
-    updateSelectedCount();
-});
-
-
-// ==================================================
-// 3. CHECKBOX PER BARIS
-// ==================================================
-$(document).on('change', '.row-checkbox', function () {
-
-    var total = $('.production-table tbody .row-checkbox:visible').length;
-
-    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
-
-    $('#checkAll').prop(
-        'checked',
-        total > 0 && total === checked
-    );
-
-    updateSelectedCount();
-});
-
-
-// ==================================================
-// 4. UPDATE JUMLAH DATA TERPILIH
-// ==================================================
+// FUNGSI UPDATE JUMLAH DATA DIPILIH
 function updateSelectedCount() {
 
     var total = $('.production-table tbody .row-checkbox:checked').length;
 
     $('#selectedCount').text(total);
 
-    // Aktifkan tombol jika ada data dipilih
     $('#btnApproveMassal').prop('disabled', total === 0);
+
+    // Update status Select All
+    var visibleTotal = $('.production-table tbody .row-checkbox:visible').length;
+
+    var visibleChecked = $('.production-table tbody .row-checkbox:visible:checked').length;
+
+    $('#checkAll').prop(
+        'checked',
+        visibleTotal > 0 && visibleTotal === visibleChecked
+    );
 }
 
 
-// ==================================================
-// 5. APPROVE MASSAL
-// ==================================================
-$(document).on('click', '#btnApproveMassal', function () {
+// CHECK ALL
+$(document).off('change.massal', '#checkAll');
+
+$(document).on('change.massal', '#checkAll', function () {
+
+    var checked = this.checked;
+
+    $('.production-table tbody .row-checkbox:visible').each(function () {
+        this.checked = checked;
+    });
+
+    updateSelectedCount();
+});
+
+
+// CHECK INDIVIDUAL
+$(document).off('change.massal', '.production-table .row-checkbox');
+
+$(document).on('change.massal', '.production-table .row-checkbox', function () {
+
+    updateSelectedCount();
+
+});
+
+
+// APPROVE MASSAL
+$(document).off('click.massal', '#btnApproveMassal');
+
+$(document).on('click.massal', '#btnApproveMassal', function () {
 
     var ids = [];
 
-    // Ambil seluruh ID yang dicentang
     $('.production-table tbody .row-checkbox:checked').each(function () {
-
         ids.push($(this).val());
-
     });
 
-    // Validasi pilihan
     if (ids.length === 0) {
-
         alert('Silakan pilih minimal satu peserta.');
-
         return;
     }
 
-    // Konfirmasi
-    var konfirmasi = confirm(
+    if (!confirm(
         'Apakah Anda yakin ingin approve ' +
         ids.length +
-        ' peserta terpilih?\n\n' +
-        'Seluruh peserta dalam batch dan policy yang sama juga akan diproses.'
-    );
-
-    if (!konfirmasi) {
+        ' peserta terpilih?'
+    )) {
         return;
     }
 
     var btn = $(this);
 
-    // Nonaktifkan tombol selama proses
     btn.prop('disabled', true);
 
-    btn.html(
-        '<i class="fa fa-spinner fa-spin"></i> Processing...'
-    );
+    btn.html('<i class="fa fa-spinner fa-spin"></i> Processing...');
 
-    // Kirim request ke Controller
     $.ajax({
 
         url: 'index.php?r=data-produksi/approve-massal',
@@ -593,7 +576,6 @@ $(document).on('click', '#btnApproveMassal', function () {
 
                 alert(response.message);
 
-                // Refresh tabel
                 location.reload();
 
             } else {
@@ -602,9 +584,7 @@ $(document).on('click', '#btnApproveMassal', function () {
 
                 btn.prop('disabled', false);
 
-                btn.html(
-                    '<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
-                );
+                btn.html('<i class="fa fa-check-circle"></i> Approve Peserta Terpilih');
 
             }
 
@@ -618,9 +598,7 @@ $(document).on('click', '#btnApproveMassal', function () {
 
             btn.prop('disabled', false);
 
-            btn.html(
-                '<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
-            );
+            btn.html('<i class="fa fa-check-circle"></i> Approve Peserta Terpilih');
 
         }
 
@@ -629,30 +607,15 @@ $(document).on('click', '#btnApproveMassal', function () {
 });
 
 
-// ==================================================
-// 6. RESET CHECK ALL SAAT DATATABLE BERUBAH
-// ==================================================
-$(document).on('draw.dt', '.production-table', function () {
-
-    $('#checkAll').prop('checked', false);
-
-    updateSelectedCount();
-
-});
-
-
-// ==================================================
-// 7. INISIALISASI JUMLAH CHECKBOX
-// ==================================================
+// INISIALISASI
 $(document).ready(function () {
-
     updateSelectedCount();
-
 });
 
 JS;
 
 $this->registerJs($script, \yii\web\View::POS_END);
+
 
 
 
