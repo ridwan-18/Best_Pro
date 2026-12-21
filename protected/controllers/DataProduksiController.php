@@ -3562,18 +3562,11 @@ class DataProduksiController  extends Controller
 
 	public function actionApproveMassal()
 	{
-		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-
 		if (
 			Yii::$app->user->isGuest
-			|| !User::findIdentityByAccessToken(
-				Yii::$app->user->identity->access_token
-			)
+			|| !User::findIdentityByAccessToken(Yii::$app->user->identity->access_token)
 		) {
-			return [
-				'success' => false,
-				'message' => 'Sesi login tidak valid. Silakan login kembali.'
-			];
+			return $this->goHome();
 		}
 
 		$ids = Yii::$app->request->post('ids', []);
