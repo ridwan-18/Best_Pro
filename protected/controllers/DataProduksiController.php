@@ -3561,15 +3561,87 @@ class DataProduksiController  extends Controller
 	
 
 	
+	
 	public function actionApproveMassal()
-{
-    Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+	{
+		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
-    return [
-        'success' => true,
-        'message' => 'ACTION APPROVE MASSAL BERHASIL DIPANGGIL'
-    ];
-}
+		// VALIDASI LOGIN BESTPRO
+		if (
+			Yii::$app->user->isGuest
+			|| !User::findIdentityByAccessToken(
+				Yii::$app->user->identity->access_token
+			)
+		) {
+			return [
+				'success' => false,
+				'message' => 'User tidak memiliki akses atau sesi login sudah berakhir.'
+			];
+		}
+
+		// AMBIL ID DARI CHECKBOX
+		$ids = Yii::$app->request->post('ids', []);
+
+		if (!is_array($ids) || empty($ids)) {
+			return [
+				'success' => false,
+				'message' => 'Silakan pilih minimal satu peserta.'
+			];
+		}
+
+		// VALIDASI ID
+		$ids = array_values(array_unique(array_filter(
+			array_map('intval', $ids),
+			function ($id) {
+				return $id > 0;
+			}
+		)));
+
+		if (empty($ids)) {
+			return [
+				'success' => false,
+				'message' => 'ID peserta tidak valid.'
+			];
+		}
+
+		$transaction = Yii::$app->db->beginTransaction();
+
+		try {
+
+			// UPDATE SEMUA PESERTA BERDASARKAN ID TERPILIH
+			$total = Member::updateAll(
+				[
+					'status' => Member::STATUS_INFORCE,
+					'member_status' => Member::MEMBER_STATUS_INFORCE,
+				],
+				['id' => $ids]
+			);
+
+			$transaction->commit();
+
+			return [
+				'success' => true,
+				'message' => $total . ' peserta berhasil di-approve.',
+				'totalApproved' => $total
+			];
+
+		} catch (\Throwable $e) {
+
+			if ($transaction->isActive) {
+				$transaction->rollBack();
+			}
+
+			Yii::error(
+				'Approve Massal Error: ' . $e->getMessage(),
+				__METHOD__
+			);
+
+			return [
+				'success' => false,
+				'message' => 'Gagal approve: ' . $e->getMessage()
+			];
+		}
+	}
 
 
 }
