@@ -591,7 +591,7 @@ $(document).on('click', '#btnApproveMassal', function () {
         }
     });
 
-
+  });
 
 
 JS;
