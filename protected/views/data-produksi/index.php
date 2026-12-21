@@ -590,17 +590,27 @@ $(document).on('click.massal', '#btnApproveMassal', function () {
 
         },
 
-        error: function (xhr) {
+       error: function (xhr, status, error) 
+	   {
 
-            alert('Terjadi kesalahan saat memproses approve.');
+			console.log('HTTP STATUS:', xhr.status);
+			console.log('AJAX STATUS:', status);
+			console.log('ERROR:', error);
+			console.log('RESPONSE:', xhr.responseText);
 
-            console.log(xhr.responseText);
+			alert(
+				'Approve gagal!\n\n' +
+				'HTTP Status: ' + xhr.status +
+				'\nError: ' + error +
+				'\n\nSilakan tekan F12 untuk melihat detail error.'
+			);
 
-            btn.prop('disabled', false);
+			btn.prop('disabled', false);
 
-            btn.html('<i class="fa fa-check-circle"></i> Approve Peserta Terpilih');
-
-        }
+			btn.html(
+				'<i class="fa fa-check-circle"></i> Approve Peserta Terpilih'
+			);
+		}
 
     });
 
