@@ -558,13 +558,183 @@ class ReportBilling extends \yii\db\ActiveRecord
 		return $query->asArray()->one();
 	}
 	
+	public static function getMonthlySummary($params = [])
+	{
+		$cabangTable = \app\models\Cabang::tableName();
+		$dokumenTable = \app\models\map_member_dokumen_medis::tableName();
+
+		$tahun = !empty($params['tahun'])
+			? (int) $params['tahun']
+			: (int) date('Y');
+
+		$query = self::find()
+			->alias('m')
+			->select([
+				'bulan' => new \yii\db\Expression(
+					'MONTH(m.start_date)'
+				),
+
+				'total_pengajuan' => new \yii\db\Expression(
+					'COUNT(DISTINCT m.id)'
+				),
+
+				'Inforce' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'inforce' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'pending' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'pending' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'cancel' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'cancel' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'total_gross_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.gross_premium), 0)'
+				),
+
+				'total_net_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.nett_premium), 0)'
+				),
+
+				'extra_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.extra_premium), 0)'
+				),
+			]);
+
+		// Tahun yang dipilih
+		$query->andWhere([
+			'>=',
+			'm.start_date',
+			$tahun . '-01-01 00:00:00',
+		]);
+
+		$query->andWhere([
+			'<',
+			'm.start_date',
+			($tahun + 1) . '-01-01 00:00:00',
+		]);
+
+		// Hak akses user
+		if (!Yii::$app->user->isGuest) {
+			if (
+				Yii::$app->user->identity->role
+				== \app\models\User::ROLE_UW
+			) {
+				$query->andWhere([
+					'm.created_by' => Yii::$app->user->identity->id,
+				]);
+			}
+		}
+
+		// Filter nama peserta
+		if (!empty($params['nama'])) {
+			$query->andWhere([
+				'like',
+				'm.nama',
+				$params['nama'],
+			]);
+		}
+
+		// Filter status
+		if (!empty($params['status'])) {
+			$query->andWhere([
+				'm.status' => $params['status'],
+			]);
+		}
+
+		// Filter batch number
+		if (!empty($params['batch_no'])) {
+			$query->andWhere([
+				'm.batch_no' => $params['batch_no'],
+			]);
+		}
+
+		// Filter cabang
+		if (!empty($params['nama_kantor'])) {
+			$query->innerJoin(
+				['c' => $cabangTable],
+				'm.kode_cabang = c.kode_kantor'
+			);
+
+			$query->andWhere([
+				'like',
+				'c.nama_kantor',
+				$params['nama_kantor'],
+			]);
+		}
+
+		// Filter persetujuan dokumen
+		if (!empty($params['approve'])) {
+			$query->andWhere([
+				'exists',
+				(new \yii\db\Query())
+					->select(new \yii\db\Expression('1'))
+					->from(['d' => $dokumenTable])
+					->where('d.id_loan = m.id_pengajuan')
+					->andWhere([
+						'd.approve' => $params['approve'],
+					]),
+			]);
+		}
+
+		// Filter tanggal awal
+		if (!empty($params['start_date'])) {
+			$startDate = date(
+				'Y-m-d',
+				strtotime($params['start_date'])
+			);
+
+			$query->andWhere([
+				'>=',
+				'm.start_date',
+				$startDate . ' 00:00:00',
+			]);
+		}
+
+		// Filter tanggal akhir
+		if (!empty($params['end_date'])) {
+			$endDate = date(
+				'Y-m-d',
+				strtotime($params['end_date'])
+			);
+
+			$query->andWhere([
+				'<',
+				'm.start_date',
+				date(
+					'Y-m-d',
+					strtotime($endDate . ' +1 day')
+				) . ' 00:00:00',
+			]);
+		}
+
+		return $query
+			->groupBy(new \yii\db\Expression('MONTH(m.start_date)'))
+			->orderBy(new \yii\db\Expression('MONTH(m.start_date) ASC'))
+			->asArray()
+			->all();
+	}
+	
 	
 	public static function getWeeklySummary($params = [])
 	{
 		$cabangTable = \app\models\Cabang::tableName();
 		$dokumenTable = \app\models\map_member_dokumen_medis::tableName();
 
-	
+		// ==========================================
+		// 1. MENENTUKAN TAHUN DAN BULAN
+		// ==========================================
 
 		$tahunDipilih = isset($params['tahun']) && $params['tahun'] !== ''
 			? (int) $params['tahun']
@@ -594,7 +764,7 @@ class ReportBilling extends \yii\db\ActiveRecord
 
 		$latestDate = $latestQuery->max('start_date');
 
-	
+		// Jika belum ada data, gunakan tanggal sekarang
 		if (empty($latestDate)) {
 			$latestDate = date('Y-m-d');
 		}
@@ -614,6 +784,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			$bulan = (int) date('n', strtotime($latestDate));
 		}
 
+		// ==========================================
+		// 2. RENTANG TANGGAL BULAN TERPILIH
+		// ==========================================
 
 		$startMonth = sprintf(
 			'%04d-%02d-01 00:00:00',
@@ -626,6 +799,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			strtotime($startMonth . ' +1 month')
 		);
 
+		// ==========================================
+		// 3. QUERY UTAMA
+		// ==========================================
 
 		$weekExpression = 'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1';
 
@@ -691,6 +867,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 				$endMonth
 			]);
 
+		// ==========================================
+		// 4. HAK AKSES USER
+		// ==========================================
 
 		if (!Yii::$app->user->isGuest) {
 
@@ -704,6 +883,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			}
 		}
 
+		// ==========================================
+		// 5. FILTER NAMA PESERTA
+		// ==========================================
 
 		if (!empty($params['nama'])) {
 			$query->andWhere([
@@ -713,7 +895,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			]);
 		}
 
-
+		// ==========================================
+		// 6. FILTER STATUS
+		// ==========================================
 
 		if (!empty($params['status'])) {
 			$query->andWhere([
@@ -721,6 +905,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			]);
 		}
 
+		// ==========================================
+		// 7. FILTER BATCH
+		// ==========================================
 
 		if (!empty($params['batch_no'])) {
 			$query->andWhere([
@@ -728,6 +915,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			]);
 		}
 
+		// ==========================================
+		// 8. FILTER CABANG
+		// ==========================================
 
 		if (!empty($params['nama_kantor'])) {
 
@@ -743,6 +933,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			]);
 		}
 
+		// ==========================================
+		// 9. FILTER APPROVE DOKUMEN
+		// ==========================================
 
 		if (isset($params['approve']) && $params['approve'] !== '') {
 
@@ -760,6 +953,12 @@ class ReportBilling extends \yii\db\ActiveRecord
 			]);
 		}
 
+		// ==========================================
+		// 10. FILTER TANGGAL TAMBAHAN
+		// ==========================================
+
+		// Filter tanggal hanya diterapkan jika tanggalnya
+		// memang berada dalam bulan yang dipilih.
 
 		if (!empty($params['start_date'])) {
 
@@ -802,6 +1001,9 @@ class ReportBilling extends \yii\db\ActiveRecord
 			}
 		}
 
+		// ==========================================
+		// 11. GROUPING MINGGU
+		// ==========================================
 
 		$query->groupBy(
 			new \yii\db\Expression($weekExpression)
@@ -811,9 +1013,17 @@ class ReportBilling extends \yii\db\ActiveRecord
 			'minggu' => SORT_ASC
 		]);
 
+		// ==========================================
+		// 12. HASIL
+		// ==========================================
+
 		return $query->asArray()->all();
 	}
 
+
+
+	
+	
 
 }
 
