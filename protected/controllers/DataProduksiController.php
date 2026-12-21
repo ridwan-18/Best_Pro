@@ -3559,11 +3559,11 @@ class DataProduksiController  extends Controller
 		];
 	}
 	
+
 	public function actionApproveMassal()
 	{
 		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
-		// 1. VALIDASI LOGIN
 		if (
 			Yii::$app->user->isGuest
 			|| !User::findIdentityByAccessToken(
@@ -3572,11 +3572,10 @@ class DataProduksiController  extends Controller
 		) {
 			return [
 				'success' => false,
-				'message' => 'Session login tidak valid. Silakan login kembali.'
+				'message' => 'Sesi login tidak valid. Silakan login kembali.'
 			];
 		}
 
-		// 2. AMBIL ID PESERTA YANG DIPILIH
 		$ids = Yii::$app->request->post('ids', []);
 
 		if (!is_array($ids) || empty($ids)) {
@@ -3600,110 +3599,24 @@ class DataProduksiController  extends Controller
 			];
 		}
 
-		// 3. CARI MEMBER YANG DIPILIH
-		$selectedMembers = Member::find()
-			->where(['id' => $ids])
-			->all();
-
-		if (empty($selectedMembers)) {
-			return [
-				'success' => false,
-				'message' => 'Data peserta tidak ditemukan.'
-			];
-		}
-
-		// 4. KELOMPOKKAN BERDASARKAN BATCH DAN POLICY
-		// Satu batch hanya diproses satu kali.
-		$batches = [];
-
-		foreach ($selectedMembers as $member) {
-
-			$key = serialize([
-				$member->batch_no,
-				$member->policy_no
-			]);
-
-			$batches[$key] = [
-				'batch_no' => $member->batch_no,
-				'policy_no' => $member->policy_no
-			];
-		}
-
 		$transaction = Yii::$app->db->beginTransaction();
-
-		$totalApproved = 0;
 
 		try {
 
-			// 5. PROSES APPROVAL SETIAP BATCH
-			foreach ($batches as $batchData) {
-
-				$batch = Member::find()
-					->where([
-						'batch_no' => $batchData['batch_no'],
-						'policy_no' => $batchData['policy_no']
-					])
-					->one();
-
-				if ($batch === null) {
-					continue;
-				}
-
-				// Ambil seluruh peserta dalam batch dan policy yang sama
-				$members = Member::find()
-					->where([
-						'batch_no' => $batch->batch_no,
-						'policy_no' => $batch->policy_no
-					])
-					->all();
-
-				// Nomor member terakhir
-				$existingMemberTotal = Member::find()
-					->where([
-						'and',
-						['policy_no' => $batch->policy_no],
-						['!=', 'member_no', '']
-					])
-					->count();
-
-				$runningNo = $existingMemberTotal + 1;
-
-				// 6. UPDATE SELURUH MEMBER
-				foreach ($members as $member) {
-
-					$member->member_no = Member::generateMemberNo(
-						$runningNo,
-						$batch->policy_no
-					);
-
-					$member->status = Member::STATUS_INFORCE;
-
-					$member->member_status = Member::MEMBER_STATUS_INFORCE;
-
-					if (!$member->save(false)) {
-						throw new \Exception(
-							'Gagal menyimpan member ID: ' . $member->id
-						);
-					}
-
-					$runningNo++;
-
-					// Generate sertifikat seperti actionApprove sebelumnya
-					$this->generateSertifikat($member);
-
-					$totalApproved++;
-				}
-			}
+			$total = Member::updateAll(
+				[
+					'status' => Member::STATUS_INFORCE,
+					'member_status' => Member::MEMBER_STATUS_INFORCE,
+				],
+				['id' => $ids]
+			);
 
 			$transaction->commit();
 
 			return [
 				'success' => true,
-				'message' => 'Successfully Approved ' .
-					$totalApproved . ' peserta dari ' .
-					count($batches) . ' batch.',
-				'total_approved' => $totalApproved,
-				'total_batch' => count($batches)
+				'message' => $total . ' peserta berhasil di-approve.',
+				'totalApproved' => $total
 			];
 
 		} catch (\Throwable $e) {
@@ -3717,10 +3630,11 @@ class DataProduksiController  extends Controller
 
 			return [
 				'success' => false,
-				'message' => 'Approve massal gagal. ' . $e->getMessage()
+				'message' => 'Gagal approve: ' . $e->getMessage()
 			];
 		}
 	}
+
 
 
 }
