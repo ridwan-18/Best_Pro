@@ -733,12 +733,12 @@ class ReportBilling extends \yii\db\ActiveRecord
 		$dokumenTable = \app\models\map_member_dokumen_medis::tableName();
 
 		$tahun = !empty($params['tahun'])
-			? (int) $params['tahun']
-			: (int) date('Y');
+		? (int) $params['tahun']
+		: 2026;
 
 		$bulan = !empty($params['bulan'])
-			? (int) $params['bulan']
-			: (int) date('n');
+		? (int) $params['bulan']
+		: 10;
 
 		// Validasi bulan
 		if ($bulan < 1 || $bulan > 12) {
@@ -888,35 +888,35 @@ class ReportBilling extends \yii\db\ActiveRecord
 		}
 
 		// Filter tanggal awal
-		if (!empty($params['start_date'])) {
-			$startDate = date(
-				'Y-m-d',
-				strtotime($params['start_date'])
-			);
+		// if (!empty($params['start_date'])) {
+			// $startDate = date(
+				// 'Y-m-d',
+				// strtotime($params['start_date'])
+			// );
 
-			$query->andWhere([
-				'>=',
-				'm.start_date',
-				$startDate . ' 00:00:00',
-			]);
-		}
+			// $query->andWhere([
+				// '>=',
+				// 'm.start_date',
+				// $startDate . ' 00:00:00',
+			// ]);
+		// }
 
-		// Filter tanggal akhir
-		if (!empty($params['end_date'])) {
-			$endDate = date(
-				'Y-m-d',
-				strtotime($params['end_date'])
-			);
+		// // Filter tanggal akhir
+		// if (!empty($params['end_date'])) {
+			// $endDate = date(
+				// 'Y-m-d',
+				// strtotime($params['end_date'])
+			// );
 
-			$query->andWhere([
-				'<',
-				'm.start_date',
-				date(
-					'Y-m-d',
-					strtotime($endDate . ' +1 day')
-				) . ' 00:00:00',
-			]);
-		}
+			// $query->andWhere([
+				// '<',
+				// 'm.start_date',
+				// date(
+					// 'Y-m-d',
+					// strtotime($endDate . ' +1 day')
+				// ) . ' 00:00:00',
+			// ]);
+		// }
 
 		return $query
 			->groupBy(new \yii\db\Expression(
