@@ -468,11 +468,8 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 	
 </div>
 
-
 <?php
 $script = <<< JS
-
-
 $(document).on('click', '.dtpckr', function () {
     $(this).datepicker({
         format: "yyyy-mm-dd",
@@ -492,6 +489,7 @@ $(document).on('change', '#checkAll', function () {
 });
 
 
+// CHECK PER BARIS
 $(document).on('change', '.row-checkbox', function () {
 
     var total = $('.production-table tbody .row-checkbox:visible').length;
@@ -506,6 +504,7 @@ $(document).on('change', '.row-checkbox', function () {
     updateSelectedCount();
 });
 
+// UPDATE JUMLAH CHECKLIST
 function updateSelectedCount() {
 
     var total = $('.production-table tbody .row-checkbox:checked').length;
@@ -517,6 +516,47 @@ function updateSelectedCount() {
 }
 
 
+// RESET CHECK ALL KETIKA HALAMAN DATATABLE BERUBAH
+$(document).on('draw.dt', '.production-table', function () {
+
+    $('#checkAll').prop('checked', false);
+
+    updateSelectedCount();
+
+});
+
+
+// CHECK ALL
+$(document).on('change', '#checkAll', function () {
+    var checked = $(this).is(':checked');
+
+    $('.production-table tbody .row-checkbox:visible')
+        .prop('checked', checked);
+
+    updateSelectedCount();
+});
+
+// CHECK PER BARIS
+$(document).on('change', '.row-checkbox', function () {
+    var total = $('.production-table tbody .row-checkbox:visible').length;
+
+    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
+
+    $('#checkAll').prop('checked', total > 0 && total === checked);
+
+    updateSelectedCount();
+});
+
+// UPDATE JUMLAH DATA
+function updateSelectedCount() {
+    var total = $('.production-table tbody .row-checkbox:checked').length;
+
+    $('#selectedCount').text(total);
+
+    $('#btnApproveMassal').prop('disabled', total === 0);
+}
+
+// APPROVE MASSAL
 $(document).on('click', '#btnApproveMassal', function () {
 
     var ids = [];
@@ -608,7 +648,7 @@ $(document).on('click', '#btnApproveMassal', function () {
 
         }
 
-    });
+		});
 
 });
 
@@ -620,17 +660,15 @@ $(document).on('draw.dt', '.production-table', function () {
 
 });
 
-
 $(document).ready(function () {
 
     updateSelectedCount();
 
 });
 
+
 JS;
-
 $this->registerJs($script, \yii\web\View::POS_END);
-
 
 
 
