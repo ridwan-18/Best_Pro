@@ -229,11 +229,21 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                     Total: <?= $pagination->totalCount; ?> Data
                 </div>
             </div>
+			
+			
+			<div class="selection-toolbar">
+				<div>
+					<span id="selectedCount">0</span> data dipilih
+				</div>
+			</div>
 
             <div class="table-responsive">
                 <table class="table production-table nowrap">
                     <thead>
                         <tr>
+							<th class="text-center">
+							<input type="checkbox" id="checkAll">
+							</th>
                             <th>No</th>
                             <th>Produk</th>
                             <th>Batch No</th>
@@ -260,6 +270,14 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                             foreach ($models as $model) :
                         ?>
                             <tr>
+							<td class="text-center">
+								<input
+									type="checkbox"
+									class="row-checkbox"
+									value="<?= Html::encode($model['id']); ?>"
+								>
+							</td>
+														
                                 <td class="text-muted"><?= $i; ?></td>
 
                                 <td>
@@ -449,6 +467,51 @@ $(document).on('click', '.dtpckr', function () {
         todayHighlight: true
     });
 });
+
+$(document).on('change', '#checkAll', function () {
+
+    var checked = $(this).is(':checked');
+
+    $('.production-table tbody .row-checkbox:visible')
+        .prop('checked', checked);
+
+    updateSelectedCount();
+});
+
+
+// CHECK PER BARIS
+$(document).on('change', '.row-checkbox', function () {
+
+    var total = $('.production-table tbody .row-checkbox:visible').length;
+
+    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
+
+    $('#checkAll').prop('checked', total > 0 && total === checked);
+
+    updateSelectedCount();
+});
+
+
+// UPDATE JUMLAH CHECKLIST
+function updateSelectedCount() {
+
+    var total = $('.production-table tbody .row-checkbox:checked').length;
+
+    $('#selectedCount').text(total);
+
+}
+
+
+// RESET CHECK ALL KETIKA HALAMAN DATATABLE BERUBAH
+$(document).on('draw.dt', '.production-table', function () {
+
+    $('#checkAll').prop('checked', false);
+
+    updateSelectedCount();
+
+});
+
+
 JS;
 $this->registerJs($script, \yii\web\View::POS_END);
 
@@ -687,6 +750,33 @@ body .production-table tbody tr:hover td {
 body .production-table {
     border: 1px solid #dce3ec !important;
     border-collapse: collapse !important;
+}
+
+.production-table input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+    accent-color: #2563eb;
+    vertical-align: middle;
+}
+
+.selection-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 12px 18px;
+    margin-bottom: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#selectedCount {
+    color: #2563eb;
+    font-weight: 700;
 }
 
 
