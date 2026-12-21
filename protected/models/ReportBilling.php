@@ -725,6 +725,210 @@ class ReportBilling extends \yii\db\ActiveRecord
 			->asArray()
 			->all();
 	}
+	
+	
+	public static function getWeeklySummary($params = [])
+	{
+		$cabangTable = \app\models\Cabang::tableName();
+		$dokumenTable = \app\models\map_member_dokumen_medis::tableName();
+
+		$tahun = !empty($params['tahun'])
+			? (int) $params['tahun']
+			: (int) date('Y');
+
+		$bulan = !empty($params['bulan'])
+			? (int) $params['bulan']
+			: (int) date('n');
+
+		// Validasi bulan
+		if ($bulan < 1 || $bulan > 12) {
+			$bulan = (int) date('n');
+		}
+
+		$query = self::find()
+			->alias('m')
+			->select([
+
+				// Minggu 1-5 berdasarkan tanggal kalender
+				'minggu' => new \yii\db\Expression(
+					'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1'
+				),
+
+				'total_pengajuan' => new \yii\db\Expression(
+					'COUNT(DISTINCT m.id)'
+				),
+
+				'Inforce' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'inforce' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'pending' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'pending' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'cancel' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE
+						WHEN LOWER(m.status) = 'cancel' THEN m.id
+						ELSE NULL
+					END)"
+				),
+
+				'total_gross_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.gross_premium), 0)'
+				),
+
+				'total_net_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.nett_premium), 0)'
+				),
+
+				'extra_premium' => new \yii\db\Expression(
+					'COALESCE(SUM(m.extra_premium), 0)'
+				),
+			]);
+
+		// Filter tahun
+		$query->andWhere([
+			'>=',
+			'm.start_date',
+			sprintf('%04d-01-01 00:00:00', $tahun),
+		]);
+
+		$query->andWhere([
+			'<',
+			'm.start_date',
+			sprintf('%04d-01-01 00:00:00', $tahun + 1),
+		]);
+
+		// Filter bulan
+		$query->andWhere([
+			'>=',
+			'm.start_date',
+			sprintf('%04d-%02d-01 00:00:00', $tahun, $bulan),
+		]);
+
+		$nextMonth = new \DateTime(
+			sprintf('%04d-%02d-01', $tahun, $bulan)
+		);
+
+		$nextMonth->modify('+1 month');
+
+		$query->andWhere([
+			'<',
+			'm.start_date',
+			$nextMonth->format('Y-m-d') . ' 00:00:00',
+		]);
+
+		// Hak akses user
+		if (!Yii::$app->user->isGuest) {
+			if (
+				Yii::$app->user->identity->role
+				== \app\models\User::ROLE_UW
+			) {
+				$query->andWhere([
+					'm.created_by' => Yii::$app->user->identity->id,
+				]);
+			}
+		}
+
+		// Filter nama peserta
+		if (!empty($params['nama'])) {
+			$query->andWhere([
+				'like',
+				'm.nama',
+				$params['nama'],
+			]);
+		}
+
+		// Filter status
+		if (!empty($params['status'])) {
+			$query->andWhere([
+				'm.status' => $params['status'],
+			]);
+		}
+
+		// Filter batch number
+		if (!empty($params['batch_no'])) {
+			$query->andWhere([
+				'm.batch_no' => $params['batch_no'],
+			]);
+		}
+
+		// Filter cabang
+		if (!empty($params['nama_kantor'])) {
+			$query->innerJoin(
+				['c' => $cabangTable],
+				'm.kode_cabang = c.kode_kantor'
+			);
+
+			$query->andWhere([
+				'like',
+				'c.nama_kantor',
+				$params['nama_kantor'],
+			]);
+		}
+
+		// Filter persetujuan dokumen
+		if (!empty($params['approve'])) {
+			$query->andWhere([
+				'exists',
+				(new \yii\db\Query())
+					->select(new \yii\db\Expression('1'))
+					->from(['d' => $dokumenTable])
+					->where('d.id_loan = m.id_pengajuan')
+					->andWhere([
+						'd.approve' => $params['approve'],
+					]),
+			]);
+		}
+
+		// Filter tanggal awal
+		if (!empty($params['start_date'])) {
+			$startDate = date(
+				'Y-m-d',
+				strtotime($params['start_date'])
+			);
+
+			$query->andWhere([
+				'>=',
+				'm.start_date',
+				$startDate . ' 00:00:00',
+			]);
+		}
+
+		// Filter tanggal akhir
+		if (!empty($params['end_date'])) {
+			$endDate = date(
+				'Y-m-d',
+				strtotime($params['end_date'])
+			);
+
+			$query->andWhere([
+				'<',
+				'm.start_date',
+				date(
+					'Y-m-d',
+					strtotime($endDate . ' +1 day')
+				) . ' 00:00:00',
+			]);
+		}
+
+		return $query
+			->groupBy(new \yii\db\Expression(
+				'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1'
+			))
+			->orderBy(new \yii\db\Expression(
+				'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1 ASC'
+			))
+			->asArray()
+			->all();
+	}
+
 
 
 	

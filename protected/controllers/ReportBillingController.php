@@ -97,6 +97,10 @@ class ReportBillingController  extends Controller
 		$monthlySummary = ReportBilling::getMonthlySummary(
 			$paramsGetAllProduksi
 		);
+		
+		$weeklySummary = ReportBilling::getWeeklySummary(
+			$paramsGetAllProduksi
+		);
 
 		// Total data untuk pagination
 		$totalModel = ReportBilling::countAllDataproduksi(
@@ -154,6 +158,7 @@ class ReportBillingController  extends Controller
 			'members' => $members,
 			'summary' => $summary,
 			'monthlySummary' => $monthlySummary,
+			  'weeklySummary' => $weeklySummary,
 			'totalPengajuanHariIni' => $totalPengajuanHariIni,
 		]);
 	}

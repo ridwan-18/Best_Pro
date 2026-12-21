@@ -834,6 +834,330 @@ $filters = [
             </table>
         </div>
     </div>
+	
+	
+	
+	
+	
+	<?php
+	$weeklyRows = isset($weeklySummary) && is_array($weeklySummary)
+		? $weeklySummary
+		: [];
+
+	$namaBulan = [
+		1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
+		4 => 'April', 5 => 'Mei', 6 => 'Juni',
+		7 => 'Juli', 8 => 'Agustus', 9 => 'September',
+		10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+	];
+
+	$weeklyByNumber = [];
+
+	foreach ($weeklyRows as $row) {
+		$minggu = (int) ($row['minggu'] ?? 0);
+
+		if ($minggu >= 1 && $minggu <= 5) {
+			$weeklyByNumber[$minggu] = $row;
+		}
+	}
+
+	$weeklyMaxPengajuan = 1;
+	$weeklyMaxPremium = 1;
+
+	for ($i = 1; $i <= 5; $i++) {
+		$r = $weeklyByNumber[$i] ?? [];
+
+		$weeklyMaxPengajuan = max(
+			$weeklyMaxPengajuan,
+			(int) ($r['total_pengajuan'] ?? 0)
+		);
+
+		$weeklyMaxPremium = max(
+			$weeklyMaxPremium,
+			(float) ($r['total_gross_premium'] ?? 0),
+			(float) ($r['extra_premium'] ?? 0),
+			(float) ($r['total_net_premium'] ?? 0)
+		);
+	}
+
+	$tahunWeekly = (int) ($request->get('tahun', date('Y')));
+	$bulanWeekly = (int) ($request->get('bulan', date('n')));
+	?>
+
+	<div class="weekly-dashboard card-box">
+
+		<div class="weekly-dashboard-header">
+
+			<div>
+				<h4 class="header-title">
+					<i class="fa fa-calendar-check-o"></i>
+					Dashboard Produksi Per Minggu
+				</h4>
+
+				<p class="weekly-subtitle">
+					Tren pengajuan dan premi berdasarkan minggu dalam satu bulan.
+				</p>
+			</div>
+
+			<?= Html::beginForm(['index'], 'get', [
+				'class' => 'weekly-filter no-print'
+			]) ?>
+
+				<?php
+				foreach ($filters as $key => $value) {
+					if ($value !== '') {
+						echo Html::hiddenInput($key, $value);
+					}
+				}
+				?>
+
+				<div class="weekly-filter-item">
+					<label>Tahun</label>
+
+					<?= Html::dropDownList(
+						'tahun',
+						$tahunWeekly,
+						array_combine(
+							range(date('Y') - 5, date('Y') + 1),
+							range(date('Y') - 5, date('Y') + 1)
+						),
+						[
+							'class' => 'form-control',
+							'onchange' => 'this.form.submit()'
+						]
+					) ?>
+				</div>
+
+				<div class="weekly-filter-item">
+					<label>Bulan</label>
+
+					<?= Html::dropDownList(
+						'bulan',
+						$bulanWeekly,
+						$namaBulan,
+						[
+							'class' => 'form-control',
+							'onchange' => 'this.form.submit()'
+						]
+					) ?>
+				</div>
+
+			<?= Html::endForm() ?>
+
+		</div>
+
+		<!-- GRAFIK -->
+		<div class="weekly-chart">
+
+			<div class="weekly-chart-legend">
+				<span>
+					<i class="weekly-dot weekly-count-dot"></i>
+					Jumlah Pengajuan
+				</span>
+
+				<span>
+					<i class="weekly-dot weekly-gross-dot"></i>
+					Gross Premium
+				</span>
+
+				<span>
+					<i class="weekly-dot weekly-net-dot"></i>
+					Nett Premium
+				</span>
+			</div>
+
+			<div class="weekly-bars">
+
+				<?php for ($i = 1; $i <= 5; $i++):
+					$r = $weeklyByNumber[$i] ?? [];
+
+					$jumlah = (int) ($r['total_pengajuan'] ?? 0);
+					$gross = (float) ($r['total_gross_premium'] ?? 0);
+					$net = (float) ($r['total_net_premium'] ?? 0);
+
+					$countHeight = min(
+						100,
+						round(($jumlah / $weeklyMaxPengajuan) * 100)
+					);
+
+					$grossHeight = min(
+						100,
+						round(($gross / $weeklyMaxPremium) * 100)
+					);
+
+					$netHeight = min(
+						100,
+						round(($net / $weeklyMaxPremium) * 100)
+					);
+				?>
+
+					<div class="weekly-bar-column">
+
+						<div class="weekly-bar-values">
+							<span><?= $formatNumber($jumlah) ?></span>
+						</div>
+
+						<div class="weekly-bar-area">
+
+							<div
+								class="weekly-bar weekly-count-bar"
+								style="height: <?= $countHeight ?>%;"
+								title="Pengajuan: <?= $formatNumber($jumlah) ?>">
+							</div>
+
+							<div
+								class="weekly-bar weekly-gross-bar"
+								style="height: <?= $grossHeight ?>%;"
+								title="Gross: <?= Html::encode($formatRupiah($gross)) ?>">
+							</div>
+
+							<div
+								class="weekly-bar weekly-net-bar"
+								style="height: <?= $netHeight ?>%;"
+								title="Nett: <?= Html::encode($formatRupiah($net)) ?>">
+							</div>
+
+						</div>
+
+						<span class="weekly-month-label">
+							Minggu <?= $i ?>
+						</span>
+
+					</div>
+
+				<?php endfor; ?>
+
+			</div>
+
+			<p class="weekly-chart-footnote">
+				Grafik membandingkan jumlah pengajuan dan nilai premi setiap minggu.
+				Arahkan kursor ke batang untuk melihat nilai.
+			</p>
+
+		</div>
+
+		<!-- TABEL -->
+		<div class="table-responsive weekly-table-wrap">
+
+			<table class="table table-bordered weekly-table">
+
+				<thead>
+					<tr>
+						<th>Minggu</th>
+						<th class="text-right">Pengajuan</th>
+						<th class="text-right">Inforce</th>
+						<th class="text-right">Pending</th>
+						<th class="text-right">Cancel</th>
+						<th class="text-right">Gross Premium</th>
+						<th class="text-right">Extra Premium</th>
+						<th class="text-right">Nett Premium</th>
+					</tr>
+				</thead>
+
+				<tbody>
+
+					<?php
+					$weeklyTotals = [
+						'total_pengajuan' => 0,
+						'Inforce' => 0,
+						'pending' => 0,
+						'cancel' => 0,
+						'total_gross_premium' => 0,
+						'extra_premium' => 0,
+						'total_net_premium' => 0,
+					];
+
+					for ($i = 1; $i <= 5; $i++):
+						$r = $weeklyByNumber[$i] ?? [];
+
+						foreach ($weeklyTotals as $key => $unused) {
+							$weeklyTotals[$key] +=
+								(float) ($r[$key] ?? 0);
+						}
+					?>
+
+						<tr>
+							<td>
+								<strong>Minggu <?= $i ?></strong>
+							</td>
+
+							<td class="text-right">
+								<?= $formatNumber($r['total_pengajuan'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatNumber($r['Inforce'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatNumber($r['pending'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatNumber($r['cancel'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatRupiah($r['total_gross_premium'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatRupiah($r['extra_premium'] ?? 0) ?>
+							</td>
+
+							<td class="text-right">
+								<?= $formatRupiah($r['total_net_premium'] ?? 0) ?>
+							</td>
+						</tr>
+
+					<?php endfor; ?>
+
+				</tbody>
+
+				<tfoot>
+					<tr>
+						<th>TOTAL</th>
+
+						<th class="text-right">
+							<?= $formatNumber($weeklyTotals['total_pengajuan']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatNumber($weeklyTotals['Inforce']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatNumber($weeklyTotals['pending']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatNumber($weeklyTotals['cancel']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatRupiah($weeklyTotals['total_gross_premium']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatRupiah($weeklyTotals['extra_premium']) ?>
+						</th>
+
+						<th class="text-right">
+							<?= $formatRupiah($weeklyTotals['total_net_premium']) ?>
+						</th>
+					</tr>
+				</tfoot>
+
+			</table>
+
+		</div>
+
+	</div>
+
+	
+	
+	
+	
 
     <div class="row mt-3">
 
@@ -2067,6 +2391,237 @@ $filters = [
         font-size: 36px;
     }
 }
+
+
+/* WEEKLY DASHBOARD */
+
+.weekly-dashboard {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 25px;
+    border: 1px solid #e8edf3;
+    box-shadow: 0 4px 18px rgba(30, 50, 80, 0.06);
+}
+
+.weekly-dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.weekly-subtitle {
+    color: #8492a6;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.weekly-filter {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+}
+
+.weekly-filter-item {
+    min-width: 130px;
+}
+
+.weekly-filter-item label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #526174;
+    margin-bottom: 6px;
+}
+
+.weekly-filter-item .form-control {
+    height: 38px;
+    border-radius: 7px;
+    border: 1px solid #dce3ed;
+}
+
+.weekly-chart {
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #edf1f6;
+    margin-bottom: 25px;
+}
+
+.weekly-chart-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    margin-bottom: 25px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #596579;
+}
+
+.weekly-chart-legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.weekly-dot {
+    width: 10px;
+    height: 10px;
+    display: inline-block;
+    border-radius: 3px;
+}
+
+.weekly-count-dot,
+.weekly-count-bar {
+    background: #4361ee;
+}
+
+.weekly-gross-dot,
+.weekly-gross-bar {
+    background: #19b89a;
+}
+
+.weekly-net-dot,
+.weekly-net-bar {
+    background: #f3a712;
+}
+
+.weekly-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 15px;
+    min-height: 230px;
+    padding: 10px 10px 0;
+}
+
+.weekly-bar-column {
+    flex: 1;
+    max-width: 150px;
+    text-align: center;
+}
+
+.weekly-bar-values {
+    font-size: 12px;
+    font-weight: 700;
+    color: #344054;
+    margin-bottom: 8px;
+}
+
+.weekly-bar-area {
+    height: 175px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 5px;
+    border-bottom: 2px solid #dce3ed;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 42px,
+        #e9eef5 43px
+    );
+}
+
+.weekly-bar {
+    width: 19%;
+    min-height: 2px;
+    border-radius: 5px 5px 0 0;
+    transition: height .3s ease;
+}
+
+.weekly-bar:hover {
+    opacity: .75;
+}
+
+.weekly-month-label {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #526174;
+}
+
+.weekly-chart-footnote {
+    font-size: 11px;
+    color: #8b96a8;
+    margin: 18px 0 0;
+}
+
+.weekly-table {
+    margin-bottom: 0;
+    border: 1px solid #dce3ed;
+}
+
+.weekly-table th {
+    background: #f1f5f9;
+    color: #344054;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    padding: 12px 10px !important;
+}
+
+.weekly-table td {
+    padding: 12px 10px !important;
+    font-size: 12px;
+    color: #475467;
+    font-weight: 600;
+    border: 1px solid #e5eaf0 !important;
+    white-space: nowrap;
+}
+
+.weekly-table tbody tr:hover {
+    background: #f5f8ff;
+}
+
+.weekly-table tfoot th {
+    background: #eaf0ff;
+    color: #2949b5;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid #d4def7 !important;
+}
+
+@media (max-width: 767px) {
+    .weekly-dashboard {
+        padding: 15px;
+    }
+
+    .weekly-dashboard-header {
+        align-items: stretch;
+    }
+
+    .weekly-filter {
+        width: 100%;
+    }
+
+    .weekly-filter-item {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .weekly-chart {
+        padding: 12px;
+    }
+
+    .weekly-bars {
+        gap: 5px;
+    }
+
+    .weekly-bar {
+        width: 25%;
+    }
+
+    .weekly-chart-legend {
+        gap: 12px;
+    }
+}
+
 
 </style>
 
