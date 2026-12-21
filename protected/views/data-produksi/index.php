@@ -465,7 +465,9 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 </div>
 
 
-
+<?php
+$approveMassalUrl = \yii\helpers\Url::to(['/data-produksi/approve-massal']);
+?>
 
 <?php
 $script = <<< JS
@@ -589,7 +591,7 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
 
 
 	$.ajax({
-		url: 'index.php?r=data-produksi/approve-massal',
+		url: '{$approveMassalUrl}',
 		type: 'POST',
 		dataType: 'json',
 		data: {
