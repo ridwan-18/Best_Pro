@@ -839,320 +839,426 @@ $filters = [
 	
 	
 	
-	<?php
-	$weeklyRows = isset($weeklySummary) && is_array($weeklySummary)
-		? $weeklySummary
-		: [];
-
-	$namaBulan = [
-		1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
-		4 => 'April', 5 => 'Mei', 6 => 'Juni',
-		7 => 'Juli', 8 => 'Agustus', 9 => 'September',
-		10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-	];
-
-	$weeklyByNumber = [];
-
-	foreach ($weeklyRows as $row) {
-		$minggu = (int) ($row['minggu'] ?? 0);
-
-		if ($minggu >= 1 && $minggu <= 5) {
-			$weeklyByNumber[$minggu] = $row;
-		}
-	}
-
-	$weeklyMaxPengajuan = 1;
-	$weeklyMaxPremium = 1;
-
-	for ($i = 1; $i <= 5; $i++) {
-		$r = $weeklyByNumber[$i] ?? [];
-
-		$weeklyMaxPengajuan = max(
-			$weeklyMaxPengajuan,
-			(int) ($r['total_pengajuan'] ?? 0)
-		);
-
-		$weeklyMaxPremium = max(
-			$weeklyMaxPremium,
-			(float) ($r['total_gross_premium'] ?? 0),
-			(float) ($r['extra_premium'] ?? 0),
-			(float) ($r['total_net_premium'] ?? 0)
-		);
-	}
-
-	$tahunWeekly = (int) ($request->get('tahun', date('Y')));
-	$bulanWeekly = (int) ($request->get('bulan', date('n')));
-	?>
-
-	<div class="weekly-dashboard card-box">
-
-		<div class="weekly-dashboard-header">
-
-			<div>
-				<h4 class="header-title">
-					<i class="fa fa-calendar-check-o"></i>
-					Dashboard Produksi Per Minggu
-				</h4>
-
-				<p class="weekly-subtitle">
-					Tren pengajuan dan premi berdasarkan minggu dalam satu bulan.
-				</p>
-			</div>
-
-			<?= Html::beginForm(['index'], 'get', [
-				'class' => 'weekly-filter no-print'
-			]) ?>
-
-				<?php
-				foreach ($filters as $key => $value) {
-					if ($value !== '') {
-						echo Html::hiddenInput($key, $value);
-					}
-				}
-				?>
-
-				<div class="weekly-filter-item">
-					<label>Tahun</label>
-
-					<?= Html::dropDownList(
-						'tahun',
-						$tahunWeekly,
-						array_combine(
-							range(date('Y') - 5, date('Y') + 1),
-							range(date('Y') - 5, date('Y') + 1)
-						),
-						[
-							'class' => 'form-control',
-							'onchange' => 'this.form.submit()'
-						]
-					) ?>
-				</div>
-
-				<div class="weekly-filter-item">
-					<label>Bulan</label>
-
-					<?= Html::dropDownList(
-						'bulan',
-						$bulanWeekly,
-						$namaBulan,
-						[
-							'class' => 'form-control',
-							'onchange' => 'this.form.submit()'
-						]
-					) ?>
-				</div>
+	
+<?php
+
+use yii\helpers\Html;
+use yii\helpers\Url;
+
+// ==========================================
+// DATA LAPORAN MINGGUAN
+// ==========================================
+
+$weeklyRows = isset($weeklySummary) && is_array($weeklySummary)
+    ? $weeklySummary
+    : [];
+
+$namaBulan = [
+    1 => 'Januari',
+    2 => 'Februari',
+    3 => 'Maret',
+    4 => 'April',
+    5 => 'Mei',
+    6 => 'Juni',
+    7 => 'Juli',
+    8 => 'Agustus',
+    9 => 'September',
+    10 => 'Oktober',
+    11 => 'November',
+    12 => 'Desember',
+];
+
+// ==========================================
+// TAHUN DAN BULAN TERPILIH
+// ==========================================
+
+$tahunWeekly = (int) (
+    Yii::$app->request->get('tahun')
+    ?: ($tahunWeekly ?? date('Y'))
+);
+
+$bulanWeekly = (int) (
+    Yii::$app->request->get('bulan')
+    ?: ($bulanWeekly ?? date('n'))
+);
+
+// ==========================================
+// KELOMPOKKAN DATA PER MINGGU
+// ==========================================
+
+$weeklyByNumber = [];
+
+foreach ($weeklyRows as $row) {
+
+    $minggu = (int) ($row['minggu'] ?? 0);
+
+    if ($minggu >= 1 && $minggu <= 5) {
+        $weeklyByNumber[$minggu] = $row;
+    }
+}
+
+// ==========================================
+// NILAI MAKSIMUM GRAFIK
+// ==========================================
+
+$weeklyMaxPengajuan = 1;
+$weeklyMaxPremium = 1;
+
+for ($i = 1; $i <= 5; $i++) {
+
+    $r = $weeklyByNumber[$i] ?? [];
+
+    $weeklyMaxPengajuan = max(
+        $weeklyMaxPengajuan,
+        (int) ($r['total_pengajuan'] ?? 0)
+    );
+
+    $weeklyMaxPremium = max(
+        $weeklyMaxPremium,
+        (float) ($r['total_gross_premium'] ?? 0),
+        (float) ($r['extra_premium'] ?? 0),
+        (float) ($r['total_net_premium'] ?? 0)
+    );
+}
+
+// ==========================================
+// TOTAL DATA
+// ==========================================
+
+$weeklyTotals = [
+    'total_pengajuan' => 0,
+    'Inforce' => 0,
+    'pending' => 0,
+    'cancel' => 0,
+    'total_gross_premium' => 0,
+    'extra_premium' => 0,
+    'total_net_premium' => 0,
+];
+
+foreach ($weeklyRows as $r) {
+
+    foreach ($weeklyTotals as $key => $unused) {
+
+        $weeklyTotals[$key] +=
+            (float) ($r[$key] ?? 0);
+    }
+}
 
-			<?= Html::endForm() ?>
+?>
 
-		</div>
+<div class="weekly-dashboard card-box">
 
-		<!-- GRAFIK -->
-		<div class="weekly-chart">
+    <!-- ==================================
+         HEADER DAN FILTER
+    =================================== -->
 
-			<div class="weekly-chart-legend">
-				<span>
-					<i class="weekly-dot weekly-count-dot"></i>
-					Jumlah Pengajuan
-				</span>
+    <div class="weekly-dashboard-header">
+
+        <div>
+            <h4 class="header-title">
+                <i class="fa fa-calendar-check-o"></i>
+                Dashboard Produksi Per Minggu
+            </h4>
 
-				<span>
-					<i class="weekly-dot weekly-gross-dot"></i>
-					Gross Premium
-				</span>
+            <p class="weekly-subtitle">
+                Tren pengajuan dan premi berdasarkan minggu dalam satu bulan.
+            </p>
 
-				<span>
-					<i class="weekly-dot weekly-net-dot"></i>
-					Nett Premium
-				</span>
-			</div>
-
-			<div class="weekly-bars">
-
-				<?php for ($i = 1; $i <= 5; $i++):
-					$r = $weeklyByNumber[$i] ?? [];
-
-					$jumlah = (int) ($r['total_pengajuan'] ?? 0);
-					$gross = (float) ($r['total_gross_premium'] ?? 0);
-					$net = (float) ($r['total_net_premium'] ?? 0);
-
-					$countHeight = min(
-						100,
-						round(($jumlah / $weeklyMaxPengajuan) * 100)
-					);
-
-					$grossHeight = min(
-						100,
-						round(($gross / $weeklyMaxPremium) * 100)
-					);
-
-					$netHeight = min(
-						100,
-						round(($net / $weeklyMaxPremium) * 100)
-					);
-				?>
-
-					<div class="weekly-bar-column">
-
-						<div class="weekly-bar-values">
-							<span><?= $formatNumber($jumlah) ?></span>
-						</div>
-
-						<div class="weekly-bar-area">
-
-							<div
-								class="weekly-bar weekly-count-bar"
-								style="height: <?= $countHeight ?>%;"
-								title="Pengajuan: <?= $formatNumber($jumlah) ?>">
-							</div>
-
-							<div
-								class="weekly-bar weekly-gross-bar"
-								style="height: <?= $grossHeight ?>%;"
-								title="Gross: <?= Html::encode($formatRupiah($gross)) ?>">
-							</div>
-
-							<div
-								class="weekly-bar weekly-net-bar"
-								style="height: <?= $netHeight ?>%;"
-								title="Nett: <?= Html::encode($formatRupiah($net)) ?>">
-							</div>
-
-						</div>
-
-						<span class="weekly-month-label">
-							Minggu <?= $i ?>
-						</span>
-
-					</div>
-
-				<?php endfor; ?>
-
-			</div>
-
-			<p class="weekly-chart-footnote">
-				Grafik membandingkan jumlah pengajuan dan nilai premi setiap minggu.
-				Arahkan kursor ke batang untuk melihat nilai.
-			</p>
-
-		</div>
-
-		<!-- TABEL -->
-		<div class="table-responsive weekly-table-wrap">
-
-			<table class="table table-bordered weekly-table">
-
-				<thead>
-					<tr>
-						<th>Minggu</th>
-						<th class="text-right">Pengajuan</th>
-						<th class="text-right">Inforce</th>
-						<th class="text-right">Pending</th>
-						<th class="text-right">Cancel</th>
-						<th class="text-right">Gross Premium</th>
-						<th class="text-right">Extra Premium</th>
-						<th class="text-right">Nett Premium</th>
-					</tr>
-				</thead>
-
-				<tbody>
-
-					<?php
-					$weeklyTotals = [
-						'total_pengajuan' => 0,
-						'Inforce' => 0,
-						'pending' => 0,
-						'cancel' => 0,
-						'total_gross_premium' => 0,
-						'extra_premium' => 0,
-						'total_net_premium' => 0,
-					];
-
-					for ($i = 1; $i <= 5; $i++):
-						$r = $weeklyByNumber[$i] ?? [];
-
-						foreach ($weeklyTotals as $key => $unused) {
-							$weeklyTotals[$key] +=
-								(float) ($r[$key] ?? 0);
-						}
-					?>
-
-						<tr>
-							<td>
-								<strong>Minggu <?= $i ?></strong>
-							</td>
-
-							<td class="text-right">
-								<?= $formatNumber($r['total_pengajuan'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatNumber($r['Inforce'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatNumber($r['pending'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatNumber($r['cancel'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatRupiah($r['total_gross_premium'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatRupiah($r['extra_premium'] ?? 0) ?>
-							</td>
-
-							<td class="text-right">
-								<?= $formatRupiah($r['total_net_premium'] ?? 0) ?>
-							</td>
-						</tr>
-
-					<?php endfor; ?>
-
-				</tbody>
-
-				<tfoot>
-					<tr>
-						<th>TOTAL</th>
-
-						<th class="text-right">
-							<?= $formatNumber($weeklyTotals['total_pengajuan']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatNumber($weeklyTotals['Inforce']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatNumber($weeklyTotals['pending']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatNumber($weeklyTotals['cancel']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatRupiah($weeklyTotals['total_gross_premium']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatRupiah($weeklyTotals['extra_premium']) ?>
-						</th>
-
-						<th class="text-right">
-							<?= $formatRupiah($weeklyTotals['total_net_premium']) ?>
-						</th>
-					</tr>
-				</tfoot>
-
-			</table>
-
-		</div>
-
-	</div>
+            <p class="weekly-selected-period">
+                <i class="fa fa-calendar"></i>
+                Periode:
+                <strong>
+                    <?= Html::encode($namaBulan[$bulanWeekly] ?? '-') ?>
+                    <?= Html::encode($tahunWeekly) ?>
+                </strong>
+            </p>
+        </div>
+
+        <?= Html::beginForm(['index'], 'get', [
+            'class' => 'weekly-filter no-print'
+        ]) ?>
+
+            <?php
+            // Pertahankan filter lain
+            if (isset($filters) && is_array($filters)) {
+
+                foreach ($filters as $key => $value) {
+
+                    // Jangan membuat parameter tahun/bulan ganda
+                    if (in_array($key, ['tahun', 'bulan'], true)) {
+                        continue;
+                    }
+
+                    if ($value !== null && $value !== '') {
+                        echo Html::hiddenInput($key, $value);
+                    }
+                }
+            }
+            ?>
+
+            <div class="weekly-filter-item">
+
+                <label>Tahun</label>
+
+                <?= Html::dropDownList(
+                    'tahun',
+                    $tahunWeekly,
+                    array_combine(
+                        range(date('Y') - 5, date('Y') + 1),
+                        range(date('Y') - 5, date('Y') + 1)
+                    ),
+                    [
+                        'class' => 'form-control',
+                        'onchange' => 'this.form.submit()'
+                    ]
+                ) ?>
+
+            </div>
+
+            <div class="weekly-filter-item">
+
+                <label>Bulan</label>
+
+                <?= Html::dropDownList(
+                    'bulan',
+                    $bulanWeekly,
+                    $namaBulan,
+                    [
+                        'class' => 'form-control',
+                        'onchange' => 'this.form.submit()'
+                    ]
+                ) ?>
+
+            </div>
+
+        <?= Html::endForm() ?>
+
+    </div>
+
+
+    <!-- ==================================
+         GRAFIK MINGGUAN
+    =================================== -->
+
+    <div class="weekly-chart">
+
+        <div class="weekly-chart-legend">
+
+            <span>
+                <i class="weekly-dot weekly-count-dot"></i>
+                Jumlah Pengajuan
+            </span>
+
+            <span>
+                <i class="weekly-dot weekly-gross-dot"></i>
+                Gross Premium
+            </span>
+
+            <span>
+                <i class="weekly-dot weekly-net-dot"></i>
+                Nett Premium
+            </span>
+
+        </div>
+
+        <div class="weekly-bars">
+
+            <?php for ($i = 1; $i <= 5; $i++): ?>
+
+                <?php
+
+                $r = $weeklyByNumber[$i] ?? [];
+
+                $jumlah = (int) ($r['total_pengajuan'] ?? 0);
+
+                $gross = (float) (
+                    $r['total_gross_premium'] ?? 0
+                );
+
+                $net = (float) (
+                    $r['total_net_premium'] ?? 0
+                );
+
+                $countHeight = min(
+                    100,
+                    round(($jumlah / $weeklyMaxPengajuan) * 100)
+                );
+
+                $grossHeight = min(
+                    100,
+                    round(($gross / $weeklyMaxPremium) * 100)
+                );
+
+                $netHeight = min(
+                    100,
+                    round(($net / $weeklyMaxPremium) * 100)
+                );
+
+                ?>
+
+                <div class="weekly-bar-column">
+
+                    <div class="weekly-bar-values">
+                        <span>
+                            <?= $formatNumber($jumlah) ?>
+                        </span>
+                    </div>
+
+                    <div class="weekly-bar-area">
+
+                        <div
+                            class="weekly-bar weekly-count-bar"
+                            style="height: <?= $countHeight ?>%;"
+                            title="Pengajuan: <?= $formatNumber($jumlah) ?>">
+                        </div>
+
+                        <div
+                            class="weekly-bar weekly-gross-bar"
+                            style="height: <?= $grossHeight ?>%;"
+                            title="Gross: <?= Html::encode($formatRupiah($gross)) ?>">
+                        </div>
+
+                        <div
+                            class="weekly-bar weekly-net-bar"
+                            style="height: <?= $netHeight ?>%;"
+                            title="Nett: <?= Html::encode($formatRupiah($net)) ?>">
+                        </div>
+
+                    </div>
+
+                    <span class="weekly-month-label">
+                        Minggu <?= $i ?>
+                    </span>
+
+                </div>
+
+            <?php endfor; ?>
+
+        </div>
+
+        <p class="weekly-chart-footnote">
+            Grafik membandingkan jumlah pengajuan dan nilai premi setiap minggu.
+            Arahkan kursor ke batang untuk melihat nilai.
+        </p>
+
+    </div>
+
+
+    <!-- ==================================
+         TABEL LAPORAN MINGGUAN
+    =================================== -->
+
+    <div class="table-responsive weekly-table-wrap">
+
+        <table class="table table-bordered weekly-table">
+
+            <thead>
+                <tr>
+                    <th>Minggu</th>
+                    <th class="text-right">Pengajuan</th>
+                    <th class="text-right">Inforce</th>
+                    <th class="text-right">Pending</th>
+                    <th class="text-right">Cancel</th>
+                    <th class="text-right">Gross Premium</th>
+                    <th class="text-right">Extra Premium</th>
+                    <th class="text-right">Nett Premium</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+
+                    <?php
+
+                    $r = $weeklyByNumber[$i] ?? [];
+
+                    ?>
+
+                    <tr>
+
+                        <td>
+                            <strong>Minggu <?= $i ?></strong>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatNumber($r['total_pengajuan'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatNumber($r['Inforce'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatNumber($r['pending'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatNumber($r['cancel'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatRupiah($r['total_gross_premium'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatRupiah($r['extra_premium'] ?? 0) ?>
+                        </td>
+
+                        <td class="text-right">
+                            <?= $formatRupiah($r['total_net_premium'] ?? 0) ?>
+                        </td>
+
+                    </tr>
+
+                <?php endfor; ?>
+
+            </tbody>
+
+            <tfoot>
+
+                <tr>
+
+                    <th>TOTAL</th>
+
+                    <th class="text-right">
+                        <?= $formatNumber($weeklyTotals['total_pengajuan']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatNumber($weeklyTotals['Inforce']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatNumber($weeklyTotals['pending']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatNumber($weeklyTotals['cancel']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatRupiah($weeklyTotals['total_gross_premium']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatRupiah($weeklyTotals['extra_premium']) ?>
+                    </th>
+
+                    <th class="text-right">
+                        <?= $formatRupiah($weeklyTotals['total_net_premium']) ?>
+                    </th>
+
+                </tr>
+
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
 
 	
 	

@@ -74,6 +74,11 @@ class ReportBillingController  extends Controller
 		) {
 			return $this->goHome();
 		}
+		
+		$paramsWeekly = $paramsGetAllProduksi;
+
+		$paramsWeekly['tahun'] = Yii::$app->request->get('tahun', '');
+		$paramsWeekly['bulan'] = Yii::$app->request->get('bulan', '');
 
 		// Parameter filter
 		$paramsGetAllProduksi = [
@@ -98,9 +103,7 @@ class ReportBillingController  extends Controller
 			$paramsGetAllProduksi
 		);
 		
-		$weeklySummary = ReportBilling::getWeeklySummary(
-			$paramsGetAllProduksi
-		);
+		$weeklySummary = ReportBilling::getWeeklySummary($paramsWeekly);
 
 		// Total data untuk pagination
 		$totalModel = ReportBilling::countAllDataproduksi(
