@@ -616,12 +616,17 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
 			console.log('HTTP STATUS:', xhr.status);
 			console.log('AJAX STATUS:', status);
 			console.log('ERROR:', error);
-			console.log('RESPONSE:', xhr.responseText);
 
-			alert('Approve gagal. HTTP Status: ' + xhr.status);
+			console.log('CONTENT TYPE:', xhr.getResponseHeader('Content-Type'));
+
+			console.log('ISI RESPONS SERVER:');
+			console.log(xhr.responseText);
+
+			alert('Gagal. Silakan buka F12 > Console dan kirim isi respons server.');
 
 			btn.prop('disabled', false);
 			btn.html(tombolAwal);
+
 			updateSelectedCount();
 		}
 	});
