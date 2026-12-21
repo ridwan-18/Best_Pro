@@ -282,8 +282,8 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
                             <tr>
 							<td class="text-center">
 								<input type="checkbox"
-							   class="row-checkbox"
-							   value="<?= Html::encode($model['id']); ?>">
+									   class="row-checkbox"
+									   value="<?= Html::encode($model['id']); ?>">
 							</td>
 														
                                 <td class="text-muted"><?= $i; ?></td>
@@ -483,47 +483,38 @@ $(document).on('click', '.dtpckr', function () {
 
 // FUNGSI UPDATE JUMLAH DATA DIPILIH
 function updateSelectedCount() {
-
-    var total = $('.production-table tbody .row-checkbox:checked').length;
+    var total = $('.row-checkbox:checked').length;
 
     $('#selectedCount').text(total);
 
     $('#btnApproveMassal').prop('disabled', total === 0);
 
-    // Update status Select All
-    var visibleTotal = $('.production-table tbody .row-checkbox:visible').length;
-
-    var visibleChecked = $('.production-table tbody .row-checkbox:visible:checked').length;
+    var totalCheckbox = $('.row-checkbox').length;
+    var checkedCheckbox = $('.row-checkbox:checked').length;
 
     $('#checkAll').prop(
         'checked',
-        visibleTotal > 0 && visibleTotal === visibleChecked
+        totalCheckbox > 0 && totalCheckbox === checkedCheckbox
     );
 }
 
 
 // CHECK ALL
-$(document).off('change.massal', '#checkAll');
-
-$(document).on('change.massal', '#checkAll', function () {
-
-    var checked = this.checked;
-
-    $('.production-table tbody .row-checkbox:visible').each(function () {
-        this.checked = checked;
-    });
-
+$(document).off('change', '#checkAll');
+$(document).on('change', '#checkAll', function () {
+    $('.row-checkbox').prop('checked', this.checked);
     updateSelectedCount();
 });
 
-
 // CHECK INDIVIDUAL
-$(document).off('change.massal', '.production-table .row-checkbox');
-
-$(document).on('change.massal', '.production-table .row-checkbox', function () {
-
+$(document).off('change', '.row-checkbox');
+$(document).on('change', '.row-checkbox', function () {
     updateSelectedCount();
+});
 
+// INISIALISASI
+$(document).ready(function () {
+    updateSelectedCount();
 });
 
 
