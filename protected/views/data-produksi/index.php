@@ -468,8 +468,13 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 	
 </div>
 
+
 <?php
 $script = <<< JS
+
+// ==================================================
+// 1. DATEPICKER
+// ==================================================
 $(document).on('click', '.dtpckr', function () {
     $(this).datepicker({
         format: "yyyy-mm-dd",
@@ -478,6 +483,10 @@ $(document).on('click', '.dtpckr', function () {
     });
 });
 
+
+// ==================================================
+// 2. CHECK ALL
+// ==================================================
 $(document).on('change', '#checkAll', function () {
 
     var checked = $(this).is(':checked');
@@ -489,7 +498,9 @@ $(document).on('change', '#checkAll', function () {
 });
 
 
-// CHECK PER BARIS
+// ==================================================
+// 3. CHECKBOX PER BARIS
+// ==================================================
 $(document).on('change', '.row-checkbox', function () {
 
     var total = $('.production-table tbody .row-checkbox:visible').length;
@@ -504,7 +515,10 @@ $(document).on('change', '.row-checkbox', function () {
     updateSelectedCount();
 });
 
-// UPDATE JUMLAH CHECKLIST
+
+// ==================================================
+// 4. UPDATE JUMLAH DATA TERPILIH
+// ==================================================
 function updateSelectedCount() {
 
     var total = $('.production-table tbody .row-checkbox:checked').length;
@@ -516,47 +530,9 @@ function updateSelectedCount() {
 }
 
 
-// RESET CHECK ALL KETIKA HALAMAN DATATABLE BERUBAH
-$(document).on('draw.dt', '.production-table', function () {
-
-    $('#checkAll').prop('checked', false);
-
-    updateSelectedCount();
-
-});
-
-
-// CHECK ALL
-$(document).on('change', '#checkAll', function () {
-    var checked = $(this).is(':checked');
-
-    $('.production-table tbody .row-checkbox:visible')
-        .prop('checked', checked);
-
-    updateSelectedCount();
-});
-
-// CHECK PER BARIS
-$(document).on('change', '.row-checkbox', function () {
-    var total = $('.production-table tbody .row-checkbox:visible').length;
-
-    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
-
-    $('#checkAll').prop('checked', total > 0 && total === checked);
-
-    updateSelectedCount();
-});
-
-// UPDATE JUMLAH DATA
-function updateSelectedCount() {
-    var total = $('.production-table tbody .row-checkbox:checked').length;
-
-    $('#selectedCount').text(total);
-
-    $('#btnApproveMassal').prop('disabled', total === 0);
-}
-
-// APPROVE MASSAL
+// ==================================================
+// 5. APPROVE MASSAL
+// ==================================================
 $(document).on('click', '#btnApproveMassal', function () {
 
     var ids = [];
@@ -648,10 +624,14 @@ $(document).on('click', '#btnApproveMassal', function () {
 
         }
 
-		});
+    });
 
 });
 
+
+// ==================================================
+// 6. RESET CHECK ALL SAAT DATATABLE BERUBAH
+// ==================================================
 $(document).on('draw.dt', '.production-table', function () {
 
     $('#checkAll').prop('checked', false);
@@ -660,15 +640,20 @@ $(document).on('draw.dt', '.production-table', function () {
 
 });
 
+
+// ==================================================
+// 7. INISIALISASI JUMLAH CHECKBOX
+// ==================================================
 $(document).ready(function () {
 
     updateSelectedCount();
 
 });
 
-
 JS;
+
 $this->registerJs($script, \yii\web\View::POS_END);
+
 
 
 
