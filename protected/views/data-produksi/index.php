@@ -588,73 +588,79 @@ $(document).on('click.massal', '#btnApproveMassal', function (e) {
     btn.html('<i class="fa fa-spinner fa-spin"></i> Processing...');
 
 
-    // =================================================
-    // AJAX REQUEST
-    // =================================================
-    $.ajax({
+	$.ajax({
 
-        url: 'index.php?r=data-produksi/approve-massal',
+		url: 'index.php?r=data-produksi/approve-massal',
 
-        type: 'POST',
+		type: 'POST',
 
-        dataType: 'json',
+		dataType: 'json',
 
-        data: {
-            ids: ids,
-            _csrf: yii.getCsrfToken()
-        },
+		data: {
+			ids: ids,
+			_csrf: yii.getCsrfToken()
+		},
 
-        success: function (response) {
+		success: function (response) {
 
-            if (response && response.success === true) {
+			console.log('RESPONSE JSON:', response);
 
-                alert(response.message || 'Approve berhasil.');
+			if (response && response.success === true) {
 
-                window.location.reload();
+				alert(response.message || 'Approve berhasil.');
 
-            } else {
+				window.location.reload();
 
-                alert(
-                    response.message ||
-                    'Approve gagal diproses.'
-                );
+			} else {
 
-                btn.prop('disabled', false);
+				alert(response.message || 'Approve gagal diproses.');
 
-                btn.html(tombolAwal);
+				btn.prop('disabled', false);
+				btn.html(tombolAwal);
 
-                updateSelectedCount();
+				updateSelectedCount();
+			}
 
-            }
+		},
 
-        },
+		error: function (xhr, status, error) {
 
-        error: function (xhr, status, error) {
+			console.log('HTTP STATUS:', xhr.status);
+			console.log('AJAX STATUS:', status);
+			console.log('ERROR:', error);
 
-            console.log('HTTP STATUS:', xhr.status);
+			// Tampilkan isi asli dari server
+			console.log('RESPONSE TEXT:', xhr.responseText);
 
-            console.log('AJAX STATUS:', status);
+			// Coba tampilkan pesan server jika berupa JSON
+			var pesan = 'Server mengirim respons yang bukan JSON.';
 
-            console.log('ERROR:', error);
+			try {
+				var hasil = JSON.parse(xhr.responseText);
 
-            console.log('RESPONSE:', xhr.responseText);
+				if (hasil.message) {
+					pesan = hasil.message;
+				}
 
-            alert(
-                'Approve gagal diproses!\\n\\n' +
-                'HTTP Status: ' + xhr.status +
-                '\\nError: ' + error +
-                '\\n\\nSilakan periksa Console browser dengan menekan F12.'
-            );
+			} catch (e) {
+				pesan = xhr.responseText.substring(0, 1000);
+			}
 
-            btn.prop('disabled', false);
+			alert(
+				'APPROVE GAGAL\n\n' +
+				'HTTP: ' + xhr.status +
+				'\nStatus: ' + status +
+				'\n\nRespons server:\n' + pesan
+			);
 
-            btn.html(tombolAwal);
+			btn.prop('disabled', false);
+			btn.html(tombolAwal);
 
-            updateSelectedCount();
+			updateSelectedCount();
+		}
 
-        }
+	});
 
-    });
 
 });
 
