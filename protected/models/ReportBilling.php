@@ -727,207 +727,238 @@ class ReportBilling extends \yii\db\ActiveRecord
 	}
 	
 	
+	
 	public static function getWeeklySummary($params = [])
 	{
-		$cabangTable = \app\models\Cabang::tableName();
-		$dokumenTable = \app\models\map_member_dokumen_medis::tableName();
+		$cabangTable = Cabang::tableName();
+		$dokumenTable = map_member_dokumen_medis::tableName();
 
-		$tahun = !empty($params['tahun'])
-		? (int) $params['tahun']
-		: 2026;
+		// ==========================================
+		// 1. MENENTUKAN TAHUN DAN BULAN
+		// ==========================================
 
-		$bulan = !empty($params['bulan'])
-		? (int) $params['bulan']
-		: 10;
+		$tahunDipilih = !empty($params['tahun'])
+			? (int) $params['tahun']
+			: null;
+
+		$bulanDipilih = !empty($params['bulan'])
+			? (int) $params['bulan']
+			: null;
+
+		// Cari tanggal terakhir yang memiliki data
+		$latestQuery = self::find()
+			->where(['IS NOT', 'start_date', null]);
+
+		// Jika tahun dipilih, cari data hanya pada tahun tersebut
+		if ($tahunDipilih !== null) {
+			$latestQuery->andWhere([
+				'>=',
+				'start_date',
+				$tahunDipilih . '-01-01'
+			]);
+
+			$latestQuery->andWhere([
+				'<',
+				'start_date',
+				($tahunDipilih + 1) . '-01-01'
+			]);
+		}
+
+		$latestDate = $latestQuery->max('start_date');
+
+		// Jika belum ada data, gunakan tanggal sekarang
+		if (empty($latestDate)) {
+			$latestDate = date('Y-m-d');
+		}
+
+		// Tentukan tahun laporan
+		$tahun = $tahunDipilih !== null
+			? $tahunDipilih
+			: (int) date('Y', strtotime($latestDate));
+
+		// Tentukan bulan laporan
+		$bulan = $bulanDipilih !== null
+			? $bulanDipilih
+			: (int) date('n', strtotime($latestDate));
 
 		// Validasi bulan
 		if ($bulan < 1 || $bulan > 12) {
-			$bulan = (int) date('n');
+			$bulan = (int) date('n', strtotime($latestDate));
 		}
+
+		// ==========================================
+		// 2. MENENTUKAN RENTANG BULAN
+		// ==========================================
+
+		$startMonth = sprintf('%04d-%02d-01', $tahun, $bulan);
+
+		$endMonth = date(
+			'Y-m-d',
+			strtotime($startMonth . ' +1 month')
+		);
+
+		// ==========================================
+		// 3. QUERY LAPORAN MINGGUAN
+		// ==========================================
+
+		$weekExpression = 'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1';
 
 		$query = self::find()
 			->alias('m')
 			->select([
-
-				// Minggu 1-5 berdasarkan tanggal kalender
-				'minggu' => new \yii\db\Expression(
-					'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1'
-				),
+				'minggu' => new \yii\db\Expression($weekExpression),
 
 				'total_pengajuan' => new \yii\db\Expression(
 					'COUNT(DISTINCT m.id)'
 				),
 
-				'Inforce' => new \yii\db\Expression(
-					"COUNT(DISTINCT CASE
-						WHEN LOWER(m.status) = 'inforce' THEN m.id
-						ELSE NULL
-					END)"
+				'total_inforce' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE WHEN m.status = 'Inforce' THEN m.id END)"
 				),
 
-				'pending' => new \yii\db\Expression(
-					"COUNT(DISTINCT CASE
-						WHEN LOWER(m.status) = 'pending' THEN m.id
-						ELSE NULL
-					END)"
+				'total_pending' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE WHEN m.status = 'Pending' THEN m.id END)"
 				),
 
-				'cancel' => new \yii\db\Expression(
-					"COUNT(DISTINCT CASE
-						WHEN LOWER(m.status) = 'cancel' THEN m.id
-						ELSE NULL
-					END)"
+				'total_cancel' => new \yii\db\Expression(
+					"COUNT(DISTINCT CASE WHEN m.status = 'Cancel' THEN m.id END)"
 				),
 
-				'total_gross_premium' => new \yii\db\Expression(
+				'gross_premium' => new \yii\db\Expression(
 					'COALESCE(SUM(m.gross_premium), 0)'
 				),
 
-				'total_net_premium' => new \yii\db\Expression(
+				'nett_premium' => new \yii\db\Expression(
 					'COALESCE(SUM(m.nett_premium), 0)'
 				),
 
 				'extra_premium' => new \yii\db\Expression(
 					'COALESCE(SUM(m.extra_premium), 0)'
 				),
+			])
+
+			->leftJoin(
+				['c' => $cabangTable],
+				'm.kode_cabang = c.kode_kantor'
+			)
+
+			->where(['>=', 'm.start_date', $startMonth])
+			->andWhere(['<', 'm.start_date', $endMonth]);
+
+		// ==========================================
+		// 4. FILTER ROLE UW
+		// ==========================================
+
+		if (
+			!Yii::$app->user->isGuest &&
+			Yii::$app->user->identity->role == User::ROLE_UW
+		) {
+			$query->andWhere([
+				'm.created_by' => Yii::$app->user->id
 			]);
-
-		// Filter tahun
-		$query->andWhere([
-			'>=',
-			'm.start_date',
-			sprintf('%04d-01-01 00:00:00', $tahun),
-		]);
-
-		$query->andWhere([
-			'<',
-			'm.start_date',
-			sprintf('%04d-01-01 00:00:00', $tahun + 1),
-		]);
-
-		// Filter bulan
-		$query->andWhere([
-			'>=',
-			'm.start_date',
-			sprintf('%04d-%02d-01 00:00:00', $tahun, $bulan),
-		]);
-
-		$nextMonth = new \DateTime(
-			sprintf('%04d-%02d-01', $tahun, $bulan)
-		);
-
-		$nextMonth->modify('+1 month');
-
-		$query->andWhere([
-			'<',
-			'm.start_date',
-			$nextMonth->format('Y-m-d') . ' 00:00:00',
-		]);
-
-		// Hak akses user
-		if (!Yii::$app->user->isGuest) {
-			if (
-				Yii::$app->user->identity->role
-				== \app\models\User::ROLE_UW
-			) {
-				$query->andWhere([
-					'm.created_by' => Yii::$app->user->identity->id,
-				]);
-			}
 		}
 
-		// Filter nama peserta
+		// ==========================================
+		// 5. FILTER NAMA
+		// ==========================================
+
 		if (!empty($params['nama'])) {
 			$query->andWhere([
 				'like',
 				'm.nama',
-				$params['nama'],
+				$params['nama']
 			]);
 		}
 
-		// Filter status
+		// ==========================================
+		// 6. FILTER STATUS
+		// ==========================================
+
 		if (!empty($params['status'])) {
 			$query->andWhere([
-				'm.status' => $params['status'],
+				'm.status' => $params['status']
 			]);
 		}
 
-		// Filter batch number
+		// ==========================================
+		// 7. FILTER BATCH
+		// ==========================================
+
 		if (!empty($params['batch_no'])) {
 			$query->andWhere([
-				'm.batch_no' => $params['batch_no'],
+				'm.batch_no' => $params['batch_no']
 			]);
 		}
 
-		// Filter cabang
-		if (!empty($params['nama_kantor'])) {
-			$query->innerJoin(
-				['c' => $cabangTable],
-				'm.kode_cabang = c.kode_kantor'
-			);
+		// ==========================================
+		// 8. FILTER NAMA KANTOR
+		// ==========================================
 
+		if (!empty($params['nama_kantor'])) {
 			$query->andWhere([
 				'like',
 				'c.nama_kantor',
-				$params['nama_kantor'],
+				$params['nama_kantor']
 			]);
 		}
 
-		// Filter persetujuan dokumen
-		if (!empty($params['approve'])) {
+		// ==========================================
+		// 9. FILTER APPROVE DOKUMEN
+		// ==========================================
+
+		if (isset($params['approve']) && $params['approve'] !== '') {
+
+			$existsQuery = (new \yii\db\Query())
+				->select(new \yii\db\Expression('1'))
+				->from(['d' => $dokumenTable])
+				->where('d.id_loan = m.id_pengajuan');
+
+			if ((string) $params['approve'] === '1') {
+				$query->andWhere(['exists', $existsQuery]);
+			} elseif ((string) $params['approve'] === '0') {
+				$query->andWhere(['not exists', $existsQuery]);
+			}
+		}
+
+		// ==========================================
+		// 10. FILTER TANGGAL TAMBAHAN
+		// ==========================================
+
+		if (!empty($params['start_date'])) {
 			$query->andWhere([
-				'exists',
-				(new \yii\db\Query())
-					->select(new \yii\db\Expression('1'))
-					->from(['d' => $dokumenTable])
-					->where('d.id_loan = m.id_pengajuan')
-					->andWhere([
-						'd.approve' => $params['approve'],
-					]),
+				'>=',
+				'm.start_date',
+				$params['start_date']
 			]);
 		}
 
-		// Filter tanggal awal
-		// if (!empty($params['start_date'])) {
-			// $startDate = date(
-				// 'Y-m-d',
-				// strtotime($params['start_date'])
-			// );
+		if (!empty($params['end_date'])) {
+			$query->andWhere([
+				'<=',
+				'm.start_date',
+				$params['end_date']
+			]);
+		}
 
-			// $query->andWhere([
-				// '>=',
-				// 'm.start_date',
-				// $startDate . ' 00:00:00',
-			// ]);
-		// }
+		// ==========================================
+		// 11. GROUPING DAN ORDERING MINGGU
+		// ==========================================
 
-		// // Filter tanggal akhir
-		// if (!empty($params['end_date'])) {
-			// $endDate = date(
-				// 'Y-m-d',
-				// strtotime($params['end_date'])
-			// );
+		$query->groupBy(
+			new \yii\db\Expression($weekExpression)
+		);
 
-			// $query->andWhere([
-				// '<',
-				// 'm.start_date',
-				// date(
-					// 'Y-m-d',
-					// strtotime($endDate . ' +1 day')
-				// ) . ' 00:00:00',
-			// ]);
-		// }
+		$query->orderBy([
+			'minggu' => SORT_ASC
+		]);
 
-		return $query
-			->groupBy(new \yii\db\Expression(
-				'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1'
-			))
-			->orderBy(new \yii\db\Expression(
-				'FLOOR((DAYOFMONTH(m.start_date) - 1) / 7) + 1 ASC'
-			))
-			->asArray()
-			->all();
+		// ==========================================
+		// 12. HASIL QUERY
+		// ==========================================
+
+		return $query->asArray()->all();
 	}
+
 
 
 
