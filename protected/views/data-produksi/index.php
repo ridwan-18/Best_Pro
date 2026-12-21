@@ -240,7 +240,7 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 							class="btn btn-success"
 							disabled>
 						<i class="fa fa-check-circle"></i>
-						Approve Peserta Terpilih
+						Integrasi Peserta Terpilih
 					</button>
 				</div>
 			</div>
