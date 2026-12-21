@@ -3566,7 +3566,7 @@ class DataProduksiController  extends Controller
 	{
 		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
 
-		// VALIDASI LOGIN BESTPRO
+
 		if (
 			Yii::$app->user->isGuest
 			|| !User::findIdentityByAccessToken(

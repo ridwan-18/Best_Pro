@@ -800,84 +800,139 @@ class Member extends \yii\db\ActiveRecord
 	public function callAPIPostMemberLogin()
     {
 		
-		$url='http://demo-reliancelife.ajrius.id/api/login';
-        $headers = [
-            'Content-Type: application/json',
-        ];
-		$data = json_encode([
-			'email' => 'api@gmail.com',
-            'password' => '12345678',
+		// $url='http://demo-reliancelife.ajrius.id/api/login';
+        // $headers = [
+            // 'Content-Type: application/json',
+        // ];
+		// $data = json_encode([
+			// 'email' => 'api@gmail.com',
+            // 'password' => '12345678',
 			
 			
-        ]);
+        // ]);
 		
-         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_HEADER, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+		
+			 $url = 'https://reliancelife.ajrius.id/api/login';
 
-        $response = curl_exec($ch);
-        $body = substr($response, curl_getinfo($ch, CURLINFO_HEADER_SIZE));
+		$data = [
+			'email'    => 'adminapi@gmail.com',
+			'password' => '12345678',
+		];
 
-        curl_close($ch);
+		$jsonData = json_encode($data);
 
-        return json_decode($body, true);
+		$ch = curl_init();
+
+		curl_setopt_array($ch, [
+			CURLOPT_URL            => $url,
+			CURLOPT_POST           => true,
+			CURLOPT_POSTFIELDS     => $jsonData,
+
+			CURLOPT_HTTPHEADER     => [
+				'Content-Type: application/json',
+				'Accept: application/json',
+			],
+
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_TIMEOUT        => 30,
+			CURLOPT_CONNECTTIMEOUT => 10,
+
+			// Untuk mengatasi SSL error
+			CURLOPT_SSL_VERIFYPEER => false,
+			CURLOPT_SSL_VERIFYHOST => false,
+		]);
+
+		$body = curl_exec($ch);
+
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlNo   = curl_errno($ch);
+		$curlErr  = curl_error($ch);
+
+		curl_close($ch);
+
+		if ($curlNo !== 0) {
+			return [
+				'token'      => null,
+				'http_code'  => $httpCode,
+				'curl_errno' => $curlNo,
+				'curl_error' => $curlErr,
+			];
+		}
+
+		$response = json_decode($body, true);
+
+		return [
+			'token'      => isset($response['token']) ? $response['token'] : null,
+			'expired'    => isset($response['expired']) ? $response['expired'] : null,
+			'success'    => isset($response['success']) ? $response['success'] : false,
+			'user'       => isset($response['user']) ? $response['user'] : null,
+			'http_code'  => $httpCode,
+			'curl_errno' => $curlNo,
+			'curl_error' => $curlErr,
+			'body'       => $body,
+		];
+
     }
 	
-	public function callAPIPostMemberPush($token,$policy_number,$name,$dob,$tgl_mulai,$tgl_selesai,$sumInsured,$premi,$rate)
-    {
-		$member = $sheetData;
-		// var_dump($member);
+	public function callAPIPostMemberPush($token, $policy_number, $peserta)
+	{
 		$headers = [
-		   'Authorization: Bearer ' . $token
-        ];
-		 
-		$peserta =[
-			[
-			
-        'nama' => $name,
-        'tanggal_lahir' => $dob,
-        'tanggal_mulai' => $tgl_mulai,
-        'tanggal_akhir' => $tgl_selesai,
-        'id_loan' => '-',
-        'basic' => $sumInsured,
-        'kontribusi' => $premi,
-        'rate' => $rate,
-        'jenis_kelamin' => 'L',
-        'no_ktp' => '444442224',
-        'alamat' => 'tes',
-        'tinggi_badan' => '166'
-			]
-		];	 
-		
-		$data = [
-			'no_polis' => '	1032410000705',
-			// 'no_polis' => $policy_number,
+        'Authorization: Bearer ' . $token,
+        'Accept: application/json',
 		];
-		
-		foreach ($peserta as $p) {
-		$data['peserta[]'] = json_encode($p);
-		}
-			$ch = curl_init ('http://demo-reliancelife.ajrius.id/api/pengajuan-v2/store');
-			   // "url": {
-              // "raw": "{{url}}pengajuan-v2/store",
-              // "host": [
-                // "{{url}}pengajuan-v2"
 
-			curl_setopt_array($ch, [
-				CURLOPT_RETURNTRANSFER => true,
-				CURLOPT_POST => true,
-				CURLOPT_POSTFIELDS => $data,
-				CURLOPT_HTTPHEADER => $headers
-			]);
-			$response = curl_exec($ch);
-			curl_close($ch);
-			 // var_dump($peserta);
-			// var_dump($response);
-		
-    }
+		$data = [
+			'no_polis' => $policy_number
+		];
+
+		foreach ($peserta as $i => $item) {
+			$data["peserta[$i]"] = json_encode($item);
+		}
+
+		// $ch = curl_init('http://demo-reliancelife.ajrius.id/api/pengajuan-v2/store');
+		$ch = curl_init('https://reliancelife.ajrius.id/api/pengajuan-v2/store');
+
+		curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $data,
+        CURLOPT_HTTPHEADER     => $headers,
+
+        CURLOPT_TIMEOUT        => 30,
+        CURLOPT_CONNECTTIMEOUT => 10,
+
+        // BYPASS SSL
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_SSL_VERIFYHOST => 0,
+    ]);
+
+		$response = curl_exec($ch);
+
+		$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+		$curlNo   = curl_errno($ch);
+		$curlErr  = curl_error($ch);
+
+		curl_close($ch);
+
+		if ($curlNo !== 0) {
+			return [
+				'code'    => 500,
+				'message' => $curlErr,
+			];
+		}
+
+		$decode = json_decode($response, true);
+
+		// Jika response bukan JSON
+		if (!is_array($decode)) {
+			return [
+				'code'    => $httpCode,
+				'message' => $response,
+			];
+		}
+
+    return $decode;
+	}
 	
 	
 	 public static function getJamkrida($params = [])
