@@ -234,6 +234,14 @@ $this->title = 'Data Produksi - ' . Yii::$app->name;
 			<div class="selection-toolbar">
 				<div>
 					<span id="selectedCount">0</span> data dipilih
+					
+					 <button type="button"
+							id="btnApproveMassal"
+							class="btn btn-success"
+							disabled>
+						<i class="fa fa-check-circle"></i>
+						Approve Peserta Terpilih
+					</button>
 				</div>
 			</div>
 
@@ -510,6 +518,80 @@ $(document).on('draw.dt', '.production-table', function () {
     updateSelectedCount();
 
 });
+
+
+// CHECK ALL
+$(document).on('change', '#checkAll', function () {
+    var checked = $(this).is(':checked');
+
+    $('.production-table tbody .row-checkbox:visible')
+        .prop('checked', checked);
+
+    updateSelectedCount();
+});
+
+// CHECK PER BARIS
+$(document).on('change', '.row-checkbox', function () {
+    var total = $('.production-table tbody .row-checkbox:visible').length;
+
+    var checked = $('.production-table tbody .row-checkbox:visible:checked').length;
+
+    $('#checkAll').prop('checked', total > 0 && total === checked);
+
+    updateSelectedCount();
+});
+
+// UPDATE JUMLAH DATA
+function updateSelectedCount() {
+    var total = $('.production-table tbody .row-checkbox:checked').length;
+
+    $('#selectedCount').text(total);
+
+    $('#btnApproveMassal').prop('disabled', total === 0);
+}
+
+// APPROVE MASSAL
+$(document).on('click', '#btnApproveMassal', function () {
+
+    var ids = [];
+
+    $('.production-table tbody .row-checkbox:checked').each(function () {
+        ids.push($(this).val());
+    });
+
+    if (ids.length === 0) {
+        alert('Pilih minimal satu peserta.');
+        return;
+    }
+
+    if (!confirm('Apakah Anda yakin ingin approve ' + ids.length + ' peserta terpilih?')) {
+        return;
+    }
+
+    $.ajax({
+        url: 'index.php?r=data-produksi/approve-massal',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            ids: ids,
+            _csrf: yii.getCsrfToken()
+        },
+        success: function (response) {
+
+            if (response.success) {
+                alert(response.message);
+                location.reload();
+            } else {
+                alert(response.message);
+            }
+
+        },
+        error: function () {
+            alert('Terjadi kesalahan saat memproses approve.');
+        }
+    });
+
+
 
 
 JS;
