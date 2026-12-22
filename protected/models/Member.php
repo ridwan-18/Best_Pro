@@ -421,6 +421,7 @@ class Member extends \yii\db\ActiveRecord
             self::STATUS_MATURITY => self::STATUS_MATURITY,
             self::STATUS_CHANGE => self::STATUS_CHANGE,
             self::STATUS_CANCEL => self::STATUS_CANCEL,
+			 self::STATUS_DITERIMA => self::STATUS_DITERIMA,
         ];
 
         if ($selected == null) {
@@ -436,6 +437,7 @@ class Member extends \yii\db\ActiveRecord
             self::MEMBER_STATUS_INFORCE => self::MEMBER_STATUS_INFORCE,
             self::MEMBER_STATUS_PENDING => self::MEMBER_STATUS_PENDING,
             self::MEMBER_STATUS_DECLINED => self::MEMBER_STATUS_DECLINED,
+			self::STATUS_DITERIMA => self::STATUS_DITERIMA,
         ];
 
         if ($selected == null) {
