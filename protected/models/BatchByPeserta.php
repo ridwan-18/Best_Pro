@@ -273,6 +273,7 @@ class BatchByPeserta extends \yii\db\ActiveRecord
 				$tableMember . '.member_name',
 				$tableMember . '.date_of_birth',
 				$tableMember . '.uw_notes',
+				$tableMember . '.member_status',
 			])
 			->innerJoin(
 				$tableUser,
