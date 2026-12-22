@@ -121,7 +121,7 @@ $this->title = 'Create - ' . Yii::$app->name;
                 <div class="table-responsive">
                     <table class="table table-hover nowrap m-0">
                         <thead>
-                          <tr style="<?= strtoupper(trim($model['medical_code'])) != 'GOA' ? 'background-color: #ffe699 !important;' : ''; ?>">
+                         <tr class="<?= strtoupper(trim($model['medical_code'] ?? '')) !== 'GOA' ? 'row-non-goa' : ''; ?>">
                                  <th width="1">No</th>
                                 <th>Policy No</th>
 								<th>Participant Name</th>
@@ -242,3 +242,16 @@ $this->title = 'Create - ' . Yii::$app->name;
         </div>
     </div>
 </div>
+
+<?php
+$this->registerCss("
+    .table tbody tr.row-non-goa > td {
+        background-color: #fff3cd !important;
+        color: #333 !important;
+    }
+
+    .table-hover tbody tr.row-non-goa:hover > td {
+        background-color: #ffe08a !important;
+    }
+");
+?>
