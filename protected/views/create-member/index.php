@@ -134,6 +134,7 @@ $this->title = 'Create - ' . Yii::$app->name;
 								<th>Premi</th>
 								<th>Sum Insured</th>
 								<th>Status</th>
+								<th>Uw Notes Reliance</th>
 								<th>Print Invoice</th>
 								<th>User</th>
                                 <th width="1">Action</th>
@@ -167,6 +168,7 @@ $this->title = 'Create - ' . Yii::$app->name;
 										 <td><?= number_format($model['gross_premium']); ?></td>
 										 <td><?= number_format($model['sum_insured']); ?></td>
 										<td><?= $model['status']; ?></td>
+										<td><?= $model['uw_notes']; ?></td>
 										<td>
 										
 										<?php
