@@ -1394,6 +1394,7 @@ class MemberController extends Controller
 		$model->rate_em = $rateEm;
 		$model->em_premium = $emPremium;
 		$model->member_status = Yii::$app->request->post('member_status');
+		$model->status = Yii::$app->request->post('status');
 		$model->status_reason = $statusReason;
 		$model->em_notes = Yii::$app->request->post('em_notes');
 		$model->uw_notes = Yii::$app->request->post('uw_notes');
