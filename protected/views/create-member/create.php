@@ -1003,7 +1003,7 @@ $this->registerCss($css);
 
                 </li>
 				
-				
+				 <!--
 				
 				 <li>
 				 
@@ -1024,6 +1024,7 @@ $this->registerCss($css);
 				<?= Html::endForm() ?>
 											
 				</li>
+				-->
 				
 
             </ol>
