@@ -74,7 +74,7 @@ class Member extends \yii\db\ActiveRecord
 	const MEMBER_STATUS_DIPROSES = 'DIPROSES';
     const MEMBER_STATUS_DITOLAK = 'DITOLAK';
     const MEMBER_STATUS_DISETUJUI = 'DISETUJUI';
-	
+	const MEMBER_STATUS_DITERIMA = 'DITERIMA';
 
     const REAS_STATUS_TREATY = 'Treaty';
     const REAS_STATUS_OUT = 'Out of Treaty';
