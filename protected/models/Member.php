@@ -959,7 +959,7 @@ class Member extends \yii\db\ActiveRecord
 				'code'    => $httpCode,
 				'message' => $response,
 			];
-	}
+		}
 
     return $decode;
 	}
