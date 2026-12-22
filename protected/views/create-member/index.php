@@ -123,9 +123,7 @@ $this->title = 'Create - ' . Yii::$app->name;
                         <thead>
                             <tr>
                                  <th width="1">No</th>
-								
                                 <th>Policy No</th>
-								
 								<th>Participant Name</th>
 								<th>Birth Date</th>
                                 <th>Participant No</th>
@@ -133,6 +131,7 @@ $this->title = 'Create - ' . Yii::$app->name;
                                 <th>End Date</th>
 								<th>Premi</th>
 								<th>Sum Insured</th>
+								<th>UW Limit</th>
 								<th>Status</th>
 								<th>Uw Notes Reliance</th>
 								<th>Print Invoice</th>
@@ -165,6 +164,7 @@ $this->title = 'Create - ' . Yii::$app->name;
 										 <td><?= Utils::convertDateTodMy($model['end_date']); ?></td>
 										 <td><?= number_format($model['gross_premium']); ?></td>
 										 <td><?= number_format($model['sum_insured']); ?></td>
+										 <td><?= $model['medical_code']; ?></td>
 										<td><?= $model['member_status']; ?></td>
 										<td><?= $model['uw_notes']; ?></td>
 										<td>
