@@ -121,7 +121,7 @@ $this->title = 'Create - ' . Yii::$app->name;
                 <div class="table-responsive">
                     <table class="table table-hover nowrap m-0">
                         <thead>
-                            <tr>
+                          <tr style="<?= strtoupper(trim($model['medical_code'])) != 'GOA' ? 'background-color: #ffe699 !important;' : ''; ?>">
                                  <th width="1">No</th>
                                 <th>Policy No</th>
 								<th>Participant Name</th>
