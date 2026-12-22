@@ -421,7 +421,7 @@ class Member extends \yii\db\ActiveRecord
             self::STATUS_MATURITY => self::STATUS_MATURITY,
             self::STATUS_CHANGE => self::STATUS_CHANGE,
             self::STATUS_CANCEL => self::STATUS_CANCEL,
-			 self::STATUS_DITERIMA => self::STATUS_DITERIMA,
+			 self::MEMBER_STATUS_DISETUJUI => self::MEMBER_STATUS_DISETUJUI,
         ];
 
         if ($selected == null) {
