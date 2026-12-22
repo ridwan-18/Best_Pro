@@ -123,9 +123,9 @@ $this->title = 'Create - ' . Yii::$app->name;
                         <thead>
                             <tr>
                                  <th width="1">No</th>
-								  <th>Id Loan</th>
+								
                                 <th>Policy No</th>
-								<th>Batch No</th>
+								
 								<th>Participant Name</th>
 								<th>Birth Date</th>
                                 <th>Participant No</th>
@@ -157,9 +157,7 @@ $this->title = 'Create - ' . Yii::$app->name;
                             ?>
                                     <tr>
                                         <td><?= $i; ?></td>
-										<td><?= $model['id_loan']; ?></td>
                                         <td><?= $model['policy_no']; ?></td>
-                                        <td><?= $model['batch_no']; ?></td>
 										<td><?= $model['member_name']; ?></td>
 										<td><?= Utils::convertDateTodMy($model['date_of_birth']); ?></td>
 										 <td><?= $model['member_no']; ?></td>
